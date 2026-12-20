@@ -21,22 +21,27 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [x] Přístupnost: kontrola obsahu při uložení, kontrast designů v testech, stránka přístupnosti – WP, D, N
 - [x] Firemní weby: projekty, reference se souhlasem, ceník – WP, D, N
 - [x] RSS po sekcích – WP (core), D (core), N (`/<sekce>/feed.xml`)
+- [x] Přílohy ve formulářích (do 10 MB, kontrola typu), referenční číslo žádosti a stránka „stav žádosti“, e-mail při změně stavu – WP, D, N
+- [x] Rezervace zařízení bez dvojí rezervace, obsazené termíny na stránce zařízení, virtuální prohlídka a pronájmový balíček ke stažení – WP, D, N
+- [x] Kalendáře po odborech (filtr a .ics za odbor) – WP, D, N
+- [x] Rychlé odkazy „Chci…“ s ikonami, čísla na úvodní stránce, mapa všeho na `/map` – WP, D, N
+- [x] Média: fotky, video, audio, orální historie s přepisem, příběhy od veřejnosti se souhlasem – WP, D, N
+- [x] Adresář firem a nájemců, sponzoři podle úrovní, měsíční dary – WP, D, N
+- [x] Univerzity: studijní programy s Apply / Request info / Visit, katalog kurzů, centra a kliniky, profily vyučujících – WP, D, N
+- [x] Týdenní kontrola přístupnosti celého webu s přehledem pro správce, llms.txt pro AI vyhledávání – WP, D, N
+- [x] Demo soubory: jeden JSON naplní WP (`wp gov demo`), Drupal (`drush gov:demo`) i Next (`GOV_DEMO_FILE`); import starého webu přes sitemap – WP, D, N
 
 ### Chybí
-- [ ] Nahrávání příloh ve formulářích (životopis k přihlášce, fotka k hlášení závady) – WP, D, N
-- [ ] Kalendář obsazenosti a rezervace zařízení s potvrzením (teď jen žádost formulářem nebo odkaz) – WP, D, N
-- [ ] Kalendáře po odborech: pole „odbor“ u akcí a filtr – WP, D, N
-- [ ] N: stránka `/map` se všemi místy, itineráře a pobídky (econdev) – N
+- [ ] N: itineráře a pobídky (econdev) – N
 - [ ] SMS upozornění přímo (Twilio, Everbridge), teď přes webhook – WP, D
 - [ ] Integrace plateb (Paymentus, Stripe), teď jen odkaz na platební portál – WP, D, N
 - [ ] Překlad rozhraní šablon do španělštiny (.po u WP, interface translation u D) – WP, D
 - [ ] Příručka pro redaktory (PDF + krátká videa) a školení – všechny
-- [ ] Import obsahu ze starých systémů (CivicPlus, Granicus, Revize): migrační skripty – WP, D
-- [ ] Ukázkový obsah v CMS (seed příkaz) pro předvádění klientům – WP, D
+- [ ] Migrační skripty pro exporty CivicPlus, Granicus a Revize (import přes sitemap už je hotový) – WP, D
 
 ## 2. Testy a kvalita
 - [x] Unit testy a integrační testy WP (PHPUnit s MySQL v CI), phpcs – WP
-- [x] Smoke test celé instalace z receptu (539 kontrol) – D
+- [x] Smoke test celé instalace z receptu (759 kontrol) – D
 - [x] Vitest, build a kontrola všech stránek v CI – N
 - [ ] Automatický test přístupnosti v CI (axe nebo Pa11y na hlavních stránkách) – WP, D, N
 - [ ] Lighthouse CI s limity výkonu (LCP, CLS) – N, WP, D
