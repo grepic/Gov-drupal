@@ -1,0 +1,65 @@
+# TODO – šablony pro weby měst a úřadů (Gov-wordpress, Gov-drupal, Gov-next)
+
+Kontrolní seznam všeho, co je hotové a co ještě chybí. Platí pro všechny tři platformy.
+Odškrtávat průběžně. Konkrétní data ze zakázek sem nepatří (repozitáře jsou veřejné).
+
+Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
+
+## 1. Funkce (moduly, které jdou zapnout a vypnout)
+
+### Hotovo
+- [x] Novinky, akce s kalendářem a .ics, služby, odbory, adresář, zasedání (program, zápisy, video), dokumenty, zakázky (bids), FAQ, pracovní místa – WP, D, N
+- [x] Výstražný banner, vyhledávání s API pro AI a log hledaných slov, přesměrování starých adres s API – WP, D, N
+- [x] Online formuláře bez omezení počtu, export, routování podle odpovědi na odbor, limit míst, návrh akce od veřejnosti jako koncept, JSON API – WP, D, N
+- [x] Zařízení a pronájem prostor, kurzy a programy s kapacitou, komise a výbory, dary, historie (timeline), slidy na úvodní stránce – WP, D, N
+- [x] Newsletter s odběrem podle témat a „notify me“ při publikaci – WP, D, N (N: přihlášení)
+- [x] Sdílení a profily sociálních sítí bez cizích skriptů, tlačítko Google Translate až po kliknutí – WP, D, N
+- [x] GA4 se souhlasem (Consent Mode v2) – WP, D, N
+- [x] Redakční workflow, role, datum stažení stránky („Unpublish on“) – WP, D (N jen zobrazuje)
+- [x] Portál pro členy, SSO (OIDC) – WP, D
+- [x] Vícejazyčnost (španělština), hreflang, přepínač – WP, D, N
+- [x] Přístupnost: kontrola obsahu při uložení, kontrast designů v testech, stránka přístupnosti – WP, D, N
+- [x] Firemní weby: projekty, reference se souhlasem, ceník – WP, D, N
+- [x] RSS po sekcích – WP (core), D (core), N (`/<sekce>/feed.xml`)
+
+### Chybí
+- [ ] Nahrávání příloh ve formulářích (životopis k přihlášce, fotka k hlášení závady) – WP, D, N
+- [ ] Kalendář obsazenosti a rezervace zařízení s potvrzením (teď jen žádost formulářem nebo odkaz) – WP, D, N
+- [ ] Kalendáře po odborech: pole „odbor“ u akcí a filtr – WP, D, N
+- [ ] N: stránka `/map` se všemi místy, itineráře a pobídky (econdev) – N
+- [ ] SMS upozornění přímo (Twilio, Everbridge), teď přes webhook – WP, D
+- [ ] Integrace plateb (Paymentus, Stripe), teď jen odkaz na platební portál – WP, D, N
+- [ ] Překlad rozhraní šablon do španělštiny (.po u WP, interface translation u D) – WP, D
+- [ ] Příručka pro redaktory (PDF + krátká videa) a školení – všechny
+- [ ] Import obsahu ze starých systémů (CivicPlus, Granicus, Revize): migrační skripty – WP, D
+- [ ] Ukázkový obsah v CMS (seed příkaz) pro předvádění klientům – WP, D
+
+## 2. Testy a kvalita
+- [x] Unit testy a integrační testy WP (PHPUnit s MySQL v CI), phpcs – WP
+- [x] Smoke test celé instalace z receptu (539 kontrol) – D
+- [x] Vitest, build a kontrola všech stránek v CI – N
+- [ ] Automatický test přístupnosti v CI (axe nebo Pa11y na hlavních stránkách) – WP, D, N
+- [ ] Lighthouse CI s limity výkonu (LCP, CLS) – N, WP, D
+- [ ] End-to-end testy v prohlížeči (Playwright): formulář, vyhledávání, přepnutí jazyka – N, WP, D
+- [ ] Test na živé instalaci WordPressu (docker compose) před každým vydáním – WP
+
+## 3. Infrastruktura a provoz
+- [ ] Repozitáře přepnout na soukromé (jen Marek v nastavení GitHubu)
+- [ ] Hosting: vybrat a připravit (Drupal: Pantheon nebo Acquia; WordPress: WP Engine, Kinsta nebo vlastní VPS; Next: Vercel nebo Node v Dockeru)
+- [ ] Prostředí dev, staging, produkce a nasazení z GitHub Actions (deploy po merge do main)
+- [ ] Domény a DNS, TLS certifikáty, přesměrování www/bez www
+- [ ] CDN a WAF (Cloudflare): ochrana proti DDoS, cache, bot management
+- [ ] Zálohy: denně, 30 dní, mimo hosting (S3 nebo R2), čtvrtletní test obnovy
+- [ ] Monitoring dostupnosti (99,9 % SLA), upozornění e-mailem a SMS, stavová stránka
+- [ ] Sledování chyb (Sentry) a logy s dobou uchování podle smlouvy
+- [ ] Bezpečnostní aktualizace: zapnout Dependabot (otevírá automatické PR, proto až na Markovo ano)
+- [ ] Plán obnovy po havárii (RTO, RPO) jako dokument k nabídkám
+- [ ] Odesílání e-mailů (Postmark nebo SendGrid), SPF, DKIM a DMARC na doméně klienta
+- [ ] Ochrana osobních údajů: zásady, cookie lišta, doba uchování záznamů z formulářů a newsletteru
+- [ ] Google Search Console a odeslání sitemap u každého spuštěného webu
+- [ ] Dokumentace nasazení a předání (runbook) pro každý web
+
+## 4. Obchod a nabídky
+- [x] Matice požadavků s pokrytím WP / Drupal / Next (soukromá kopie mimo repozitáře)
+- [ ] Ceník šablon a provozu (hosting, údržba, SLA) pro nabídky
+- [ ] Referenční demo weby na vlastní doméně (po spuštění hostingu)
