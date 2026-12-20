@@ -21,7 +21,7 @@ function gov_workflow_attach_bundles(): void {
   }
   $plugin = $workflow->getTypePlugin();
   foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $id => $type) {
-    if (str_starts_with($id, 'gov_') && $id !== 'gov_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
+    if ((str_starts_with($id, 'gov_') || $id === 'page') && $id !== 'gov_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
       $plugin->addEntityTypeAndBundle('node', $id);
     }
   }

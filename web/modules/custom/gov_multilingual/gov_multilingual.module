@@ -18,7 +18,7 @@ function gov_multilingual_enable_translation(): void {
   $manager = \Drupal::service('content_translation.manager');
   $fields = \Drupal::service('entity_field.manager');
   foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $bundle => $type) {
-    if (!str_starts_with($bundle, 'gov_') || in_array($bundle, ['gov_form_entry'], TRUE)) {
+    if ((!str_starts_with($bundle, 'gov_') && $bundle !== 'page') || in_array($bundle, ['gov_form_entry'], TRUE)) {
       continue;
     }
     $settings = ContentLanguageSettings::loadByEntityTypeBundle('node', $bundle);
