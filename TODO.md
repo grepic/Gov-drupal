@@ -34,6 +34,7 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 ### Chybí
 - [ ] N: itineráře a pobídky (econdev) – N
 - [ ] SMS upozornění přímo (Twilio, Everbridge), teď přes webhook – WP, D
+- [ ] GA4 konverze: odeslaný formulář a dar jako klíčové události (teď jen kliky na kontakty, soubory a odchozí odkazy) – WP, D, N
 - [ ] Integrace plateb (Paymentus, Stripe), teď jen odkaz na platební portál – WP, D, N
 - [ ] Překlad rozhraní šablon do španělštiny (.po u WP, interface translation u D) – WP, D
 - [ ] Příručka pro redaktory (PDF + krátká videa) a školení – všechny
