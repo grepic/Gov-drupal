@@ -19,6 +19,7 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [x] Portál pro členy, SSO (OIDC) – WP, D
 - [x] Vícejazyčnost (španělština), hreflang, přepínač – WP, D, N
 - [x] Přístupnost: kontrola obsahu při uložení, kontrast designů v testech, stránka přístupnosti – WP, D, N
+- [x] Designy: 4 přepínatelné designy se stejným HTML (20. 12.) – WordPress: Vzhled → Editor → Styly; Drupal: Vzhled → Nastavení → Design (recepty volí výchozí); Next: GOV_THEME. Barvy jsou v Next themes.css, do WP a Drupalu je převádí tools/designs.py (kopie ve složce grepic-sablony/tools), kontrast WCAG AA hlídají testy.
 - [x] Firemní weby: projekty, reference se souhlasem, ceník – WP, D, N
 - [x] RSS po sekcích – WP (core), D (core), N (`/<sekce>/feed.xml`)
 - [x] Přílohy ve formulářích (do 10 MB, kontrola typu), referenční číslo žádosti a stránka „stav žádosti“, e-mail při změně stavu – WP, D, N

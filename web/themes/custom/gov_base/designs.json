@@ -1,0 +1,18 @@
+{
+  "civic-clear": {
+    "label": "Civic Clear",
+    "note": "Task-first city or county site: big search, top services, plain typography, strong contrast."
+  },
+  "destination": {
+    "label": "Destination",
+    "note": "Tourism and visitor site: photo-led hero, warm colours, rounded cards, events up front."
+  },
+  "institutional": {
+    "label": "Institutional Editorial",
+    "note": "Authority, university unit or nonprofit: serif headings, editorial layout, quiet palette."
+  },
+  "business-hub": {
+    "label": "Business Hub",
+    "note": "Economic development: dark header, figures and available sites first."
+  }
+}

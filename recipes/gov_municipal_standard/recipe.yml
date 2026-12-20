@@ -34,3 +34,8 @@ install:
 - gov_stats
 - gov_volunteer
 - gov_workflow
+config:
+  actions:
+    gov_base.settings:
+      simpleConfigUpdate:
+        design: civic-clear

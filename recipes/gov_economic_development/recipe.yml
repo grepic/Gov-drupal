@@ -18,3 +18,8 @@ install:
 - gov_slides
 - gov_social
 - gov_stats
+config:
+  actions:
+    gov_base.settings:
+      simpleConfigUpdate:
+        design: business-hub

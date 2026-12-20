@@ -16,3 +16,8 @@ install:
 - gov_social
 - gov_tourism
 - gov_workflow
+config:
+  actions:
+    gov_base.settings:
+      simpleConfigUpdate:
+        design: destination

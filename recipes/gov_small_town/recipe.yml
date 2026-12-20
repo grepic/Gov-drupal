@@ -18,3 +18,8 @@ install:
 - gov_news
 - gov_search
 - gov_social
+config:
+  actions:
+    gov_base.settings:
+      simpleConfigUpdate:
+        design: civic-clear

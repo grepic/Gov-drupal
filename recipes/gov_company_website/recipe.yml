@@ -23,3 +23,8 @@ install:
 - gov_social
 - gov_testimonials
 - gov_timeline
+config:
+  actions:
+    gov_base.settings:
+      simpleConfigUpdate:
+        design: business-hub

@@ -1,0 +1,7 @@
+gov_base.settings:
+  type: theme_settings
+  label: 'gov_base settings'
+  mapping:
+    design:
+      type: string
+      label: 'Design'

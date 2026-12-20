@@ -470,6 +470,21 @@ $author = \Drupal\user\Entity\Role::load('gov_author');
 $ok($author && $author->hasPermission('create gov_news content') && !$author->hasPermission('edit any gov_news content'), 'department author creates but edits only own gov_news');
 $ok(\Drupal::entityTypeManager()->getStorage('image_style')->load('thumbnail') !== NULL, 'image preview style exists');
 
+// Designs: one theme setting picks the look; every design is in designs.css.
+$theme_path = \Drupal::service('extension.list.theme')->getPath('gov_base');
+$designs_css = (string) file_get_contents(DRUPAL_ROOT . '/' . $theme_path . '/css/designs.css');
+foreach (['civic-clear', 'destination', 'institutional', 'business-hub'] as $d) {
+  $ok(str_contains($designs_css, '[data-design="' . $d . '"]'), "design $d in designs.css");
+}
+$ok(in_array((string) \Drupal::config('gov_base.settings')->get('design'), ['civic-clear', 'destination', 'institutional', 'business-hub'], TRUE), 'a design is chosen');
+$vars = ['html_attributes' => new \Drupal\Core\Template\Attribute()];
+
+if (!function_exists('gov_base_preprocess_html')) {
+  require_once DRUPAL_ROOT . '/' . $theme_path . '/gov_base.theme';
+}
+gov_base_preprocess_html($vars);
+$ok(in_array((string) $vars['html_attributes']['data-design'], ['civic-clear', 'destination', 'institutional', 'business-hub'], TRUE), 'page carries data-design');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");
