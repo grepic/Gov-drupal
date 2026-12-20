@@ -13,7 +13,7 @@ use Drupal\workflows\Entity\Workflow;
 /**
  * Implements hook_install().
  */
-function gov_workflow_install(): void {
+function gov_workflow_install(bool $is_syncing = FALSE): void {
   if (!Workflow::load('gov_editorial')) {
     $workflow = Workflow::create([
       'id' => 'gov_editorial',
@@ -54,6 +54,20 @@ function gov_workflow_install(): void {
   $grant($approver, ['access content overview', 'view any unpublished content', 'view latest version', 'use gov_editorial transition create_new_draft', 'use gov_editorial transition submit_for_review', 'use gov_editorial transition publish', 'use gov_editorial transition archive', 'access toolbar']);
   $approver->set('dependencies', ['enforced' => ['module' => ['gov_workflow']]]);
   $approver->save();
+  // Content editors (core recipe) save drafts and send them for review.
+  if ($editor = Role::load('content_editor')) {
+    $grant($editor, ['view any unpublished content', 'view latest version', 'use gov_editorial transition create_new_draft', 'use gov_editorial transition submit_for_review']);
+    $editor->save();
+  }
+  // Give the new roles rights on the content types that already exist.
+  // (A recipe builds the models after it is applied, so skip it there.)
+  if ($is_syncing) {
+    return;
+  }
+  $models = \Drupal::service('gov_core.model');
+  foreach (array_keys(\Drupal::moduleHandler()->getModuleList()) as $module) {
+    $models->install($module);
+  }
 }
 
 /**

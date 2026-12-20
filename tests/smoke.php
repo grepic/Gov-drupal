@@ -119,6 +119,11 @@ $ok(!$etm->getStorage('node_type')->load('gov_faq') && !\Drupal\views\Views::get
 $ok((bool) $etm->getStorage('node_type')->load('gov_faq'), 'switching on again recreates it');
 
 
+// Locale queues a translation import batch when features switch on; a CLI
+// test has no batch runner, so drop it before submitting forms.
+$pending_batch = &batch_get();
+$pending_batch = [];
+
 // Forms: definition, validation, stored entry, email.
 \Drupal::configFactory()->getEditable('system.mail')->set('interface.default', 'test_mail_collector')->save();
 \Drupal::state()->set('system.test_mail_collector', []);
@@ -451,6 +456,19 @@ $portalDemo = \Drupal\gov_core\DemoImport::run(['site' => [], 'items' => [['type
 $packet = Node::load($portalDemo['ids']['board-packet'] ?? 0);
 $ok($packet && $packet->hasField('field_gov_members_only') && (bool) $packet->get('field_gov_members_only')->value, 'demo file can mark board-portal documents members-only');
 \Drupal\gov_core\DemoImport::remove();
+
+// Admin experience: roles, Field UI, admin theme, interface translation.
+$mh = \Drupal::moduleHandler();
+foreach (['field_ui', 'views_ui', 'toolbar', 'menu_ui', 'locale'] as $m) {
+  $ok($mh->moduleExists($m), "$m is on");
+}
+$ok(\Drupal::config('system.theme')->get('admin') === 'default_admin', 'admin theme set');
+$editor = \Drupal\user\Entity\Role::load('content_editor');
+$ok($editor && $editor->hasPermission('create gov_news content') && $editor->hasPermission('edit any gov_news content'), 'content editor can create and edit gov_news');
+$ok(\Drupal\user\Entity\Role::load('administrator') !== NULL, 'administrator role exists');
+$author = \Drupal\user\Entity\Role::load('gov_author');
+$ok($author && $author->hasPermission('create gov_news content') && !$author->hasPermission('edit any gov_news content'), 'department author creates but edits only own gov_news');
+$ok(\Drupal::entityTypeManager()->getStorage('image_style')->load('thumbnail') !== NULL, 'image preview style exists');
 
 echo "$checks checks, $failures failures\n";
 if ($failures) {

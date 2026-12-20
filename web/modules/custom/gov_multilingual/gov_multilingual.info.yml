@@ -7,4 +7,5 @@ dependencies:
 - gov_core:gov_core
 - drupal:language
 - drupal:content_translation
+- drupal:locale
 gov_group: Platform
