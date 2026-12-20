@@ -40,6 +40,9 @@ module, so a site switches on exactly what a project asks for.
 | gov_workflow | Draft, review, published, archived; author and approver roles |
 | gov_tourism | Listings, itineraries, towns |
 | gov_econdev | Available properties and incentives |
+| gov_forms | Online forms defined one field per line (same syntax as gov-wordpress), error messages, spam traps, stored submissions, email |
+| gov_analytics | GA4 with Consent Mode v2 and a consent banner; settings at `/admin/config/gov/analytics` |
+| gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
 
 ### Recipes
 
@@ -68,7 +71,7 @@ vendor/bin/drush gov:profile gov_small_town --dry-run
 `tests/run.sh` installs a throwaway SQLite site, applies the municipal recipe,
 switches on the remaining features and runs `tests/smoke.php` (content model,
 config schema, listings, iCal, alerts, bids, accessibility check, redirects,
-search, JSON-LD, workflow, uninstall guard). CI runs it on PHP 8.3 and 8.4.
+search, JSON-LD, workflow, forms, analytics, members-only access, uninstall guard). CI runs it on PHP 8.3 and 8.4.
 
 ---
 

@@ -1,0 +1,39 @@
+types:
+  gov_form:
+    label: Online form
+    label_plural: Online forms
+    description: 'A form residents fill in on the site. Fields are defined one per line.'
+    fields:
+      spec:
+        type: textarea
+        label: Form fields
+        required: true
+        help: 'One field per line: type | label | required | options. Types: text, email, tel, number, date, textarea, select, radio, checkbox. Example: select | Request type | required | Pothole, Streetlight, Other'
+        hidden: true
+      recipients:
+        type: text
+        label: Send submissions to (emails, comma separated)
+        hidden: true
+      success:
+        type: textarea
+        label: Confirmation message
+        hidden: true
+  gov_form_entry:
+    label: Form submission
+    label_plural: Form submissions
+    description: 'A submission of an online form. Kept unpublished.'
+    fields:
+      form:
+        type: post
+        label: Form
+        bundle: gov_form
+      status:
+        type: select
+        label: Status
+        options:
+          new: New
+          in_progress: In progress
+          done: Done
+      data:
+        type: textarea
+        label: Answers

@@ -1,0 +1,9 @@
+name: Gov Analytics
+type: module
+description: 'Google Analytics 4 with Consent Mode v2: nothing is measured until the visitor agrees, unless the site turns the banner off.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Platform
+configure: gov_analytics.settings

@@ -1,0 +1,5 @@
+gov_analytics.settings:
+  title: 'Analytics'
+  description: 'GA4 measurement ID and consent banner.'
+  route_name: gov_analytics.settings
+  parent: gov_core.features

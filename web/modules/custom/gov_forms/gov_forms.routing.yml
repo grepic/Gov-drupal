@@ -1,0 +1,12 @@
+gov_forms.fill:
+  path: '/form/{node}'
+  defaults:
+    _form: '\Drupal\gov_forms\Form\GovForm'
+    _title_callback: '\Drupal\gov_forms\Form\GovForm::title'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node

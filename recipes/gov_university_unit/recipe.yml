@@ -13,3 +13,6 @@ install:
 - gov_faq
 - gov_search
 - gov_workflow
+- gov_analytics
+- gov_forms
+- gov_portal

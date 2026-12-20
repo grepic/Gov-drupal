@@ -12,3 +12,5 @@ install:
 - gov_documents
 - gov_directory
 - gov_search
+- gov_analytics
+- gov_forms

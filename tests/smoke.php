@@ -118,6 +118,51 @@ $ok(!$etm->getStorage('node_type')->load('gov_faq') && !\Drupal\views\Views::get
 \Drupal::service('module_installer')->install(['gov_faq']);
 $ok((bool) $etm->getStorage('node_type')->load('gov_faq'), 'switching on again recreates it');
 
+
+// Forms: definition, validation, stored entry, email.
+\Drupal::configFactory()->getEditable('system.mail')->set('interface.default', 'test_mail_collector')->save();
+\Drupal::state()->set('system.test_mail_collector', []);
+$form = Node::create(['type' => 'gov_form', 'title' => 'Report a streetlight', 'status' => 1, 'moderation_state' => 'published', 'field_form_spec' => "text | Your name | required\nemail | Email | required\nselect | Problem | required | Out, Flickering", 'field_form_recipients' => 'works@city.test']);
+$form->save();
+$fs = new \Drupal\Core\Form\FormState();
+$fs->setValues(['fields' => ['your_name' => 'Ana', 'email' => 'bad', 'problem' => 'Out']]);
+\Drupal::formBuilder()->submitForm(\Drupal\gov_forms\Form\GovForm::class, $fs, $form);
+$ok(isset($fs->getErrors()['fields][email']), 'form rejects bad email');
+$fs = new \Drupal\Core\Form\FormState();
+$fs->setValues(['fields' => ['your_name' => 'Ana', 'email' => 'ana@example.com', 'problem' => 'Out']]);
+$fs->setUserInput(['started' => (string) (time() - 60), 'website' => '']);
+\Drupal::formBuilder()->submitForm(\Drupal\gov_forms\Form\GovForm::class, $fs, $form);
+$entries = $etm->getStorage('node')->loadByProperties(['type' => 'gov_form_entry']);
+$entry = reset($entries);
+$ok($entry && !$entry->isPublished() && str_contains((string) $entry->get('field_form_entry_data')->value, 'Problem: Out'), 'form entry stored unpublished');
+$mails = \Drupal::state()->get('system.test_mail_collector', []);
+$ok(count($mails) === 1 && $mails[0]['to'] === 'works@city.test', 'form emails recipients');
+
+// Analytics: nothing without an ID, GA4 + consent banner with one.
+$att = [];
+gov_analytics_page_attachments($att);
+$ok(empty($att['#attached']), 'no analytics without an ID');
+\Drupal::configFactory()->getEditable('gov_analytics.settings')->set('ga4', 'G-TEST1234')->save();
+$att = [];
+gov_analytics_page_attachments($att);
+$heads = json_encode($att['#attached']['html_head'] ?? []);
+$ok(str_contains($heads, "analytics_storage:'denied'") && str_contains($heads, 'G-TEST1234') && in_array('gov_analytics/consent', $att['#attached']['library'] ?? [], TRUE), 'GA4 with consent mode');
+$ok(gov_analytics_clean_id('g-abc123') === 'G-ABC123' && gov_analytics_clean_id('UA-1') === '', 'GA4 id validation');
+
+// Portal: members-only content is hidden from anonymous visitors and listings.
+$secret = Node::create(['type' => 'gov_news', 'title' => 'Members briefing', 'status' => 1, 'moderation_state' => 'published', 'field_gov_members_only' => 1]);
+$secret->save();
+$anon = \Drupal\user\Entity\User::getAnonymousUser();
+$ok(!$secret->access('view', $anon), 'members-only hidden from anonymous');
+$member = \Drupal\user\Entity\User::create(['name' => 'member', 'status' => 1, 'roles' => ['gov_member']]);
+$member->save();
+$ok($secret->access('view', $member), 'members can view members-only');
+$switcher = \Drupal::service('account_switcher');
+$switcher->switchTo($anon);
+$visible = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'gov_news')->execute();
+$switcher->switchBack();
+$ok(!in_array($secret->id(), $visible, TRUE) && !in_array((string) $secret->id(), $visible, TRUE), 'members-only left out of anonymous queries');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

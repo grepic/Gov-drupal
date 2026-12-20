@@ -1,4 +1,4 @@
-name: "Municipal website \u2013 standard"
+name: Municipal website – standard
 description: 'City/county site: news, events, departments and services, directory,
   documents, meetings, alerts, bids, FAQ, jobs, map, search, workflow.'
 type: Site
@@ -18,3 +18,6 @@ install:
 - gov_maps
 - gov_search
 - gov_workflow
+- gov_forms
+- gov_analytics
+- gov_portal

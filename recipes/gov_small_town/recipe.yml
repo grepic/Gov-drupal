@@ -11,3 +11,4 @@ install:
 - gov_meetings
 - gov_alerts
 - gov_search
+- gov_forms

@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Online forms: shows the form on the form's own page and emails submissions.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\gov_forms\Form\GovForm;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_ENTITY_TYPE_view() for node.
+ */
+function gov_forms_node_view(array &$build, NodeInterface $node, EntityViewDisplayInterface $display, string $view_mode): void {
+  if ($node->bundle() === 'gov_form' && $view_mode === 'full') {
+    $build['gov_form'] = \Drupal::formBuilder()->getForm(GovForm::class, $node);
+    $build['gov_form']['#weight'] = 100;
+  }
+}
+
+/**
+ * Implements hook_mail().
+ */
+function gov_forms_mail(string $key, array &$message, array $params): void {
+  if ($key === 'submission') {
+    $message['subject'] = (string) t('New submission: @form', ['@form' => $params['form']]);
+    $message['body'] = $params['lines'];
+  }
+}

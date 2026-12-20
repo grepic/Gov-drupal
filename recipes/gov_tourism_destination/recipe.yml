@@ -10,3 +10,5 @@ install:
 - gov_maps
 - gov_search
 - gov_workflow
+- gov_analytics
+- gov_forms
