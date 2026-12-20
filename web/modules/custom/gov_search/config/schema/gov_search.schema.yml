@@ -1,0 +1,7 @@
+gov_search.settings:
+  type: config_object
+  label: 'Gov Search settings'
+  mapping:
+    synonyms:
+      type: text
+      label: 'Synonyms, one per line: what people type = what the site calls it'

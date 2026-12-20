@@ -1,0 +1,14 @@
+name: Economic development website
+description: Available sites and buildings, incentives, map, news, events, documents,
+  directory.
+type: Site
+recipes:
+- gov_base
+install:
+- gov_econdev
+- gov_maps
+- gov_news
+- gov_events
+- gov_documents
+- gov_directory
+- gov_search

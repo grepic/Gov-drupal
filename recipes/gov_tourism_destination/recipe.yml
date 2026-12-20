@@ -1,0 +1,12 @@
+name: Tourism / destination website
+description: Places to go, itineraries and towns, events, map, stories, search, workflow.
+type: Site
+recipes:
+- gov_base
+install:
+- gov_tourism
+- gov_events
+- gov_news
+- gov_maps
+- gov_search
+- gov_workflow

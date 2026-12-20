@@ -1,0 +1,14 @@
+services:
+  gov_core.model:
+    class: Drupal\gov_core\ModelManager
+    arguments: ['@entity_type.manager', '@extension.list.module', '@entity_display.repository', '@module_handler']
+  gov_core.uninstall_validator:
+    class: Drupal\gov_core\FeatureUninstallValidator
+    arguments: ['@gov_core.model', '@entity_type.manager', '@string_translation']
+    tags:
+      - { name: module_install.uninstall_validator }
+  gov_core.recipe_subscriber:
+    class: Drupal\gov_core\EventSubscriber\RecipeSubscriber
+    arguments: ['@gov_core.model', '@module_handler']
+    tags:
+      - { name: event_subscriber }

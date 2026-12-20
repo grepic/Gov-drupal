@@ -1,0 +1,9 @@
+name: Gov Directory
+type: module
+description: Staff, officials, board members, tenants or partners directory.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- gov_departments:gov_departments
+gov_group: Content

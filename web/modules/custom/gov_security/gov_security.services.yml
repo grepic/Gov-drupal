@@ -1,0 +1,5 @@
+services:
+  gov_security.headers:
+    class: Drupal\gov_security\EventSubscriber\SecurityHeaders
+    tags:
+      - { name: event_subscriber }

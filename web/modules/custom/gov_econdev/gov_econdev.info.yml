@@ -1,0 +1,8 @@
+name: Gov Economic Development
+type: module
+description: Available sites and buildings, and business incentives.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Sector

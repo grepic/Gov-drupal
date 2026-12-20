@@ -1,0 +1,59 @@
+types:
+  gov_listing:
+    label: Listing
+    label_plural: Places to go
+    description: Places to stay, eat and explore.
+    path: places
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - gov_town
+    - gov_listing_category
+    fields:
+      address:
+        type: textarea
+        label: Address
+      phone:
+        type: tel
+        label: Phone
+      website:
+        type: url
+        label: Website
+      booking_url:
+        type: url
+        label: Book
+      lat:
+        type: number
+        label: Latitude
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        hidden: true
+  gov_itinerary:
+    label: Itinerary
+    label_plural: Itineraries
+    description: Trip ideas.
+    path: itineraries
+    vocabularies:
+    - gov_town
+    fields:
+      duration:
+        type: text
+        label: Duration
+      season:
+        type: text
+        label: Best season
+vocabularies:
+  gov_town:
+    label: Towns
+    terms: []
+  gov_listing_category:
+    label: Listing categories
+    terms:
+    - Stay
+    - Eat & drink
+    - Outdoors
+    - Arts & history
+    - Shopping

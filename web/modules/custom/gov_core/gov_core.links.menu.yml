@@ -1,0 +1,6 @@
+gov_core.features:
+  title: 'Gov Site features'
+  description: 'Switch gov_* features on or off and see which site profile fits.'
+  route_name: gov_core.features
+  parent: system.admin_config
+  weight: -20

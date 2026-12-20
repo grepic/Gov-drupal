@@ -1,0 +1,23 @@
+:root {
+  --gov-bg: #ffffff;
+  --gov-surface: #f3f4f6;
+  --gov-text: #111827;
+  --gov-muted: #4b5563;
+  --gov-primary: #1e3a8a;
+  --gov-on-primary: #ffffff;
+  --gov-focus: #1d4ed8;
+  --gov-error: #b91c1c;
+  --gov-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+body { margin: 0; font-family: var(--gov-font); font-size: 1.125rem; line-height: 1.6; color: var(--gov-text); background: var(--gov-bg); }
+a { color: var(--gov-primary); }
+a:hover { text-decoration: none; }
+:focus-visible { outline: 3px solid var(--gov-focus); outline-offset: 2px; }
+.visually-hidden.focusable:focus { position: static !important; clip: auto; height: auto; width: auto; overflow: visible; padding: .5rem 1rem; background: var(--gov-text); color: var(--gov-bg); }
+.gov-header { background: var(--gov-primary); color: var(--gov-on-primary); padding: 1rem 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.gov-header a { color: var(--gov-on-primary); }
+.gov-main { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem 3rem; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .gov-main--sidebar { grid-template-columns: minmax(0, 1fr) 300px; } }
+.gov-footer { background: var(--gov-surface); padding: 2rem 1.5rem; }
+.field--label-inline .field__label { font-weight: 700; }
+.field--label-inline .field__label::after { content: ':'; }

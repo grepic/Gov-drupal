@@ -1,0 +1,6 @@
+services:
+  gov_redirects.subscriber:
+    class: Drupal\gov_redirects\EventSubscriber\NotFoundRedirect
+    arguments: ['@database']
+    tags:
+      - { name: event_subscriber }

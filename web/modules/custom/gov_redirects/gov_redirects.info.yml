@@ -1,0 +1,9 @@
+name: Gov Redirects
+type: module
+description: 'Migration redirects from the old site: CSV import with Drush, case-insensitive
+  matching of old .aspx/.php URLs. Only applies to pages that would otherwise be 404.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Platform

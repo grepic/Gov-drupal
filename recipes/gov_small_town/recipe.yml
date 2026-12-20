@@ -1,0 +1,13 @@
+name: Small town website
+description: 'Lean set: news, events, departments, documents, meetings, alerts, search.'
+type: Site
+recipes:
+- gov_base
+install:
+- gov_news
+- gov_events
+- gov_departments
+- gov_documents
+- gov_meetings
+- gov_alerts
+- gov_search

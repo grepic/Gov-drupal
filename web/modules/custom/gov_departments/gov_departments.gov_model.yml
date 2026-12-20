@@ -1,0 +1,64 @@
+types:
+  gov_department:
+    label: Department
+    label_plural: Departments
+    description: City departments and offices.
+    path: departments
+    sort:
+      field: title
+      order: ASC
+    fields:
+      head:
+        type: text
+        label: Director / head
+      phone:
+        type: tel
+        label: Phone
+      email:
+        type: email
+        label: Email
+      address:
+        type: textarea
+        label: Address
+      hours:
+        type: textarea
+        label: Office hours
+  gov_service:
+    label: Service
+    label_plural: Services
+    description: Things residents can do ("I want to…").
+    path: services
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - gov_service_category
+    fields:
+      department:
+        type: post
+        label: Department
+        bundle: gov_department
+      online_url:
+        type: url
+        label: Do it online
+      fee:
+        type: text
+        label: Fee
+      processing_time:
+        type: text
+        label: Processing time
+      eligibility:
+        type: textarea
+        label: Who can apply
+vocabularies:
+  gov_service_category:
+    label: Service categories
+    terms:
+    - Permits & licenses
+    - Pay a bill
+    - Report a problem
+    - Utilities
+    - Trash & recycling
+    - Parks & recreation
+    - Public safety
+    - Housing

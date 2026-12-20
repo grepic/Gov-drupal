@@ -1,0 +1,6 @@
+gov_events.ical:
+  path: '/events/calendar.ics'
+  defaults:
+    _controller: '\Drupal\gov_events\Controller\IcalController::feed'
+  requirements:
+    _permission: 'access content'

@@ -1,0 +1,9 @@
+name: Gov Bids & RFPs
+type: module
+description: Procurement notices with deadlines and documents; open bids close automatically
+  after the deadline.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Content

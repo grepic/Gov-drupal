@@ -1,0 +1,81 @@
+<?php
+
+/**
+ * @file
+ * Content accessibility checks for editors.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\gov_accessibility\Checker;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_node_presave().
+ */
+function gov_accessibility_node_presave(NodeInterface $node): void {
+  $html = '';
+  foreach (['field_gov_body', 'body'] as $field) {
+    if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
+      $html .= (string) $node->get($field)->value;
+    }
+  }
+  $node->gov_a11y_issues = Checker::check($html);
+}
+
+/**
+ * Implements hook_node_insert().
+ */
+function gov_accessibility_node_insert(NodeInterface $node): void {
+  _gov_accessibility_store($node);
+}
+
+/**
+ * Implements hook_node_update().
+ */
+function gov_accessibility_node_update(NodeInterface $node): void {
+  _gov_accessibility_store($node);
+}
+
+function _gov_accessibility_store(NodeInterface $node): void {
+  $store = \Drupal::keyValue('gov_accessibility');
+  empty($node->gov_a11y_issues) ? $store->delete((string) $node->id()) : $store->set((string) $node->id(), $node->gov_a11y_issues);
+}
+
+/**
+ * Issues found at the last save of a node.
+ */
+function gov_accessibility_issues(int $nid): array {
+  return (array) \Drupal::keyValue('gov_accessibility')->get((string) $nid, []);
+}
+
+/**
+ * Implements hook_form_BASE_FORM_ID_alter() for node_form.
+ */
+function gov_accessibility_form_node_form_alter(array &$form, FormStateInterface $form_state): void {
+  $node = $form_state->getFormObject()->getEntity();
+  if ($node->isNew()) {
+    return;
+  }
+  $issues = gov_accessibility_issues((int) $node->id());
+  $items = array_map(fn($i) => Checker::message($i['code']) . ($i['context'] ? ' (' . $i['context'] . ')' : ''), $issues);
+  $form['gov_a11y'] = [
+    '#type' => 'details',
+    '#title' => t('Accessibility check'),
+    '#group' => 'advanced',
+    '#open' => (bool) $issues,
+    '#weight' => -100,
+    'list' => $issues ? ['#theme' => 'item_list', '#items' => $items, '#prefix' => '<p>' . t('Fix these before publishing (WCAG 2.1 AA):') . '</p>'] : ['#markup' => '<p>' . t('No problems found in the content at the last save.') . '</p>'],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function gov_accessibility_page_attachments(array &$attachments): void {
+  $attachments['#attached']['html_head'][] = [[
+    '#tag' => 'style',
+    '#value' => ':focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}',
+  ], 'gov_accessibility_base'];
+}

@@ -1,0 +1,9 @@
+name: Gov Jobs
+type: module
+description: Job postings with closing dates and apply links.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- gov_departments:gov_departments
+gov_group: Content

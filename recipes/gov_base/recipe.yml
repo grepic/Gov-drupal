@@ -1,0 +1,16 @@
+name: Gov base
+description: Gov Core, accessibility, security, SEO and the Gov Base theme. Every
+  gov site starts here.
+type: Site
+install:
+- gov_core
+- gov_accessibility
+- gov_security
+- gov_seo
+- gov_redirects
+- gov_base
+config:
+  actions:
+    system.theme:
+      simpleConfigUpdate:
+        default: gov_base

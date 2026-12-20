@@ -1,0 +1,8 @@
+name: Gov Tourism
+type: module
+description: Places to go, itineraries and towns for destination sites.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Sector

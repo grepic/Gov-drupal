@@ -1,0 +1,8 @@
+name: Gov Meetings
+type: module
+description: Public meetings with agendas, packets, minutes and recordings.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Content

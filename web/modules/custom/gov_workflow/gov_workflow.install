@@ -1,0 +1,57 @@
+<?php
+
+/**
+ * @file
+ * Creates the editorial workflow and roles.
+ */
+
+declare(strict_types=1);
+
+use Drupal\user\Entity\Role;
+use Drupal\workflows\Entity\Workflow;
+
+/**
+ * Implements hook_install().
+ */
+function gov_workflow_install(): void {
+  if (!Workflow::load('gov_editorial')) {
+    $workflow = Workflow::create([
+      'id' => 'gov_editorial',
+      'label' => 'Gov editorial',
+      'type' => 'content_moderation',
+      'type_settings' => [
+        'states' => [
+          'draft' => ['label' => 'Draft', 'weight' => 0, 'published' => FALSE, 'default_revision' => FALSE],
+          'review' => ['label' => 'In review', 'weight' => 1, 'published' => FALSE, 'default_revision' => FALSE],
+          'published' => ['label' => 'Published', 'weight' => 2, 'published' => TRUE, 'default_revision' => TRUE],
+          'archived' => ['label' => 'Archived', 'weight' => 3, 'published' => FALSE, 'default_revision' => TRUE],
+        ],
+        'transitions' => [
+          'create_new_draft' => ['label' => 'Save draft', 'from' => ['draft', 'published', 'review'], 'to' => 'draft', 'weight' => 0],
+          'submit_for_review' => ['label' => 'Submit for review', 'from' => ['draft', 'review'], 'to' => 'review', 'weight' => 1],
+          'publish' => ['label' => 'Publish', 'from' => ['draft', 'review', 'published'], 'to' => 'published', 'weight' => 2],
+          'archive' => ['label' => 'Archive', 'from' => ['published'], 'to' => 'archived', 'weight' => 3],
+        ],
+        'entity_types' => [],
+      ],
+    ]);
+    $workflow->set('dependencies', ['enforced' => ['module' => ['gov_workflow']]]);
+    $workflow->save();
+  }
+  gov_workflow_attach_bundles();
+
+  $known = array_keys(\Drupal::service('user.permissions')->getPermissions());
+  $grant = static function (Role $role, array $perms) use ($known): void {
+    foreach (array_intersect($perms, $known) as $p) {
+      $role->grantPermission($p);
+    }
+  };
+  $author = Role::load('gov_author') ?? Role::create(['id' => 'gov_author', 'label' => 'Department author']);
+  $grant($author, ['access content overview', 'view own unpublished content', 'use gov_editorial transition create_new_draft', 'use gov_editorial transition submit_for_review', 'access toolbar']);
+  $author->set('dependencies', ['enforced' => ['module' => ['gov_workflow']]]);
+  $author->save();
+  $approver = Role::load('gov_approver') ?? Role::create(['id' => 'gov_approver', 'label' => 'Approver']);
+  $grant($approver, ['access content overview', 'view any unpublished content', 'view latest version', 'use gov_editorial transition create_new_draft', 'use gov_editorial transition submit_for_review', 'use gov_editorial transition publish', 'use gov_editorial transition archive', 'access toolbar']);
+  $approver->set('dependencies', ['enforced' => ['module' => ['gov_workflow']]]);
+  $approver->save();
+}

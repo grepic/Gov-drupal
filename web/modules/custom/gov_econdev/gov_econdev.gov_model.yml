@@ -1,0 +1,72 @@
+types:
+  gov_property:
+    label: Site / building
+    label_plural: Available sites
+    description: Sites and buildings for sale or lease.
+    path: sites
+    vocabularies:
+    - gov_property_type
+    fields:
+      address:
+        type: textarea
+        label: Address
+      offer:
+        type: select
+        label: Offer
+        options:
+          sale: For sale
+          lease: For lease
+          both: Sale or lease
+      acreage:
+        type: number
+        label: Acres
+      sqft:
+        type: number
+        label: Building size (sq ft)
+      price:
+        type: text
+        label: Price / rate
+      zoning:
+        type: text
+        label: Zoning
+      utilities:
+        type: textarea
+        label: Utilities & infrastructure
+      brochure:
+        type: attachment
+        label: Brochure
+      contact:
+        type: email
+        label: Contact
+      lat:
+        type: number
+        label: Latitude
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        hidden: true
+  gov_incentive:
+    label: Incentive
+    label_plural: Incentives
+    description: Business incentives.
+    path: incentives
+    fields:
+      eligibility:
+        type: textarea
+        label: Eligibility
+      amount:
+        type: text
+        label: Amount
+      apply_url:
+        type: url
+        label: Apply
+vocabularies:
+  gov_property_type:
+    label: Site types
+    terms:
+    - Industrial
+    - Office
+    - Retail
+    - Greenfield
+    - Mixed use

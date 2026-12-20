@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\gov_search\Controller;
+
+use Drupal\Core\Cache\CacheableJsonResponse;
+use Drupal\Core\Cache\CacheableMetadata;
+use Drupal\Core\Controller\ControllerBase;
+use Drupal\gov_search\Synonyms;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+/**
+ * Search API and llms.txt.
+ */
+final class SearchController extends ControllerBase {
+
+  /**
+   * GET /api/gov/search?q=trash+pickup
+   */
+  public function api(Request $request): CacheableJsonResponse {
+    $q = mb_substr(trim((string) $request->query->get('q', '')), 0, 200);
+    $rewritten = Synonyms::rewrite($q, Synonyms::parse((string) $this->config('gov_search.settings')->get('synonyms')));
+    $results = [];
+    if ($rewritten !== '') {
+      $storage = $this->entityTypeManager()->getStorage('node');
+      $query = $storage->getQuery()->accessCheck(TRUE)->condition('status', 1)->range(0, 20)->sort('changed', 'DESC');
+      $or = $query->orConditionGroup();
+      foreach (array_slice(preg_split('/\s+/', $rewritten), 0, 6) as $word) {
+        $or->condition('title', $word, 'CONTAINS');
+      }
+      foreach ($storage->loadMultiple($query->condition($or)->execute()) as $node) {
+        $results[] = [
+          'id' => (int) $node->id(),
+          'title' => $node->label(),
+          'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          'type' => $node->bundle(),
+          'summary' => $node->hasField('field_gov_summary') ? (string) $node->get('field_gov_summary')->value : '',
+          'changed' => date(DATE_ATOM, (int) $node->getChangedTime()),
+        ];
+      }
+    }
+    $response = new CacheableJsonResponse(['query' => $q, 'results' => $results]);
+    $response->addCacheableDependency((new CacheableMetadata())->setCacheContexts(['url.query_args:q'])->setCacheTags(['node_list', 'config:gov_search.settings']));
+    return $response;
+  }
+
+  /**
+   * /llms.txt – plain-text map of the site for AI assistants.
+   */
+  public function llms(): Response {
+    $site = $this->config('system.site');
+    $lines = ['# ' . $site->get('name'), '', '> ' . $site->get('slogan'), '', '## Sections', ''];
+    foreach ($this->entityTypeManager()->getStorage('view')->loadByProperties(['tag' => 'gov']) as $view) {
+      $path = $view->getDisplay('page_1')['display_options']['path'] ?? '';
+      if ($path) {
+        $lines[] = '- [' . $view->label() . '](/' . $path . ')';
+      }
+    }
+    $lines[] = '';
+    $lines[] = 'Search API: /api/gov/search?q=';
+    return new Response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+  }
+
+}

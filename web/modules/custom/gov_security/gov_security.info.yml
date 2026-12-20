@@ -1,0 +1,10 @@
+name: Gov Security
+type: module
+description: 'Hardening baseline: security headers, HSTS on HTTPS and no generator
+  tag.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Platform
+gov_required: true

@@ -1,0 +1,20 @@
+name: "Municipal website \u2013 standard"
+description: 'City/county site: news, events, departments and services, directory,
+  documents, meetings, alerts, bids, FAQ, jobs, map, search, workflow.'
+type: Site
+recipes:
+- gov_base
+install:
+- gov_news
+- gov_events
+- gov_departments
+- gov_directory
+- gov_documents
+- gov_meetings
+- gov_alerts
+- gov_bids
+- gov_faq
+- gov_jobs
+- gov_maps
+- gov_search
+- gov_workflow

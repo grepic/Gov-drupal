@@ -1,0 +1,43 @@
+<?php
+
+/**
+ * @file
+ * Puts every gov content type under the editorial workflow.
+ */
+
+declare(strict_types=1);
+
+use Drupal\workflows\Entity\Workflow;
+
+/**
+ * Attaches the workflow to all gov_* node types (except alerts).
+ */
+function gov_workflow_attach_bundles(): void {
+  $workflow = Workflow::load('gov_editorial');
+  if (!$workflow) {
+    return;
+  }
+  $plugin = $workflow->getTypePlugin();
+  foreach (\Drupal::entityTypeManager()->getStorage('node_type')->loadMultiple() as $id => $type) {
+    if (str_starts_with($id, 'gov_') && $id !== 'gov_alert' && !$plugin->appliesToEntityTypeAndBundle('node', $id)) {
+      $plugin->addEntityTypeAndBundle('node', $id);
+    }
+  }
+  $workflow->save();
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function gov_workflow_modules_installed(array $modules, bool $is_syncing): void {
+  if (!$is_syncing) {
+    gov_workflow_attach_bundles();
+  }
+}
+
+/**
+ * Implements hook_gov_models_built().
+ */
+function gov_workflow_gov_models_built(): void {
+  gov_workflow_attach_bundles();
+}

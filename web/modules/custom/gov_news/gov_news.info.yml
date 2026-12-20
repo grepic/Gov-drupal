@@ -1,0 +1,8 @@
+name: Gov News
+type: module
+description: News, press releases, stories and public notices.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Content

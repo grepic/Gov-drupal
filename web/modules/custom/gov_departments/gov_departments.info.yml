@@ -1,0 +1,8 @@
+name: Gov Departments & Services
+type: module
+description: Department pages with contact details and a services catalog.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Content

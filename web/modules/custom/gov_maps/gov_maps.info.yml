@@ -1,0 +1,9 @@
+name: Gov Maps & GIS
+type: module
+description: Locations with an accessible Leaflet/OpenStreetMap map page (with a text
+  list of the same places).
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Engagement

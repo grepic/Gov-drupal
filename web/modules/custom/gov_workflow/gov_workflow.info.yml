@@ -1,0 +1,11 @@
+name: Gov Workflow
+type: module
+description: Editorial workflow on all gov content types (Draft → In review → Published)
+  with Department author and Approver roles.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- drupal:content_moderation
+- drupal:workflows
+gov_group: Platform

@@ -1,0 +1,15 @@
+name: University college / department
+description: 'Editorial site: news, events, directory (faculty), documents, FAQ, search,
+  workflow.'
+type: Site
+recipes:
+- gov_base
+install:
+- gov_news
+- gov_events
+- gov_departments
+- gov_directory
+- gov_documents
+- gov_faq
+- gov_search
+- gov_workflow

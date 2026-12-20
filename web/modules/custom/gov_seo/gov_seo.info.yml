@@ -1,0 +1,9 @@
+name: Gov SEO
+type: module
+description: Meta description, Open Graph and schema.org JSON-LD (GovernmentOrganization,
+  Event, NewsArticle, JobPosting…) without extra modules.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Platform

@@ -1,0 +1,8 @@
+name: Gov FAQ
+type: module
+description: Frequently asked questions with topics.
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Content

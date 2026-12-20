@@ -1,0 +1,14 @@
+gov_search.api:
+  path: '/api/gov/search'
+  defaults:
+    _controller: '\Drupal\gov_search\Controller\SearchController::api'
+  requirements:
+    _permission: 'access content'
+  options:
+    _format: json
+gov_search.llms:
+  path: '/llms.txt'
+  defaults:
+    _controller: '\Drupal\gov_search\Controller\SearchController::llms'
+  requirements:
+    _permission: 'access content'
