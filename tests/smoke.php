@@ -411,6 +411,10 @@ $ok(($qlApi['links'][1]['label'] ?? '') === 'Report a concern' && ($qlApi['links
 $again = \Drupal\gov_core\DemoImport::run($demo);
 $ok($again['ids'] === $result['ids'], 'demo runs again without duplicates');
 $ok(\Drupal\gov_core\DemoImport::remove() === count($result['ids']), 'demo content removed');
+$portalDemo = \Drupal\gov_core\DemoImport::run(['site' => [], 'items' => [['type' => 'gov_document', 'title' => 'Board packet', 'slug' => 'board-packet', 'fields' => ['members_only' => '1']]]]);
+$packet = Node::load($portalDemo['ids']['board-packet'] ?? 0);
+$ok($packet && $packet->hasField('field_gov_members_only') && (bool) $packet->get('field_gov_members_only')->value, 'demo file can mark board-portal documents members-only');
+\Drupal\gov_core\DemoImport::remove();
 
 echo "$checks checks, $failures failures\n";
 if ($failures) {

@@ -79,6 +79,11 @@ final class DemoImport {
       $defs = $fieldManager->getFieldDefinitions('node', $item['type']);
       foreach ((array) ($item['fields'] ?? []) as $k => $value) {
         $name = ModelManager::fieldName($item['type'], (string) $k);
+        if ($k === 'members_only' && $node->hasField('field_gov_members_only')) {
+          // gov_portal: shared field on every portal-enabled bundle.
+          $node->set('field_gov_members_only', (bool) $value);
+          continue;
+        }
         if (!isset($defs[$name]) || Demo::ref($value) !== NULL) {
           continue;
         }
