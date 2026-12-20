@@ -69,7 +69,7 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [ ] Zálohy: denně, 30 dní, mimo hosting (S3 nebo R2), čtvrtletní test obnovy
 - [ ] Monitoring dostupnosti (99,9 % SLA), upozornění e-mailem a SMS, stavová stránka
 - [ ] Sledování chyb (Sentry) a logy s dobou uchování podle smlouvy
-- [ ] Bezpečnostní aktualizace: zapnout Dependabot (otevírá automatické PR, proto až na Markovo ano)
+- [x] Bezpečnostní aktualizace: Dependabot zapnutý 20. 12. na Markovo ano (balíčky týdně, nejvýš 5 PR; GitHub Actions měsíčně)
 - [ ] Plán obnovy po havárii (RTO, RPO) jako dokument k nabídkám
 - [ ] Odesílání e-mailů (Postmark nebo SendGrid), SPF, DKIM a DMARC na doméně klienta
 - [ ] Ochrana osobních údajů: zásady, cookie lišta, doba uchování záznamů z formulářů a newsletteru
