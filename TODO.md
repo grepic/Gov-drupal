@@ -85,3 +85,20 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [x] Matice požadavků s pokrytím WP / Drupal / Next (soukromá kopie mimo repozitáře)
 - [ ] Ceník šablon a provozu (hosting, údržba, SLA) pro nabídky
 - [ ] Referenční demo weby na vlastní doméně (po spuštění hostingu)
+
+## Design (modern skin, Dec 2026)
+
+The look is shared by WordPress, Drupal and Next.js: utility bar, header with
+main task button, picture hero with search, "I want to…" tiles over the hero,
+cards with pictures and date stamps, figures band and a full footer (classes
+`k-*`). Each design changes colours, fonts, corner radius, hero layout and the
+artwork. Layout patterns follow current award-winning sites (no copying):
+West Palm Beach and Richland County (Granicus Website of the Year), Port St.
+Lucie, Boston.gov brand, Carnegie Mellon (Webby 2026), the UW homepage case
+study, Forage Kitchen and the Owner.com 2026 restaurant list.
+
+- Fonts: bundled, SIL Open Font License (licence next to each file).
+- Pictures: drawn in code, ours to ship. A post's own photo replaces the
+  picture on its card.
+- Regenerate: `tools/skin.py`, `tools/wpskin.py`, `tools/drskin.py` (kept with
+  the project files, not in this repo).

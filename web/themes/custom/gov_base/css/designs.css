@@ -14,8 +14,8 @@
   --gov-on-primary: #ffffff;
   --gov-focus: #ffbe2e;
   --gov-error: #b50909;
-  --gov-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --gov-heading-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --gov-font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --gov-heading-font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --gov-heading: #0b2a4a;
   --gov-header-bg: #0b2a4a;
   --gov-header-fg: #ffffff;
@@ -40,8 +40,8 @@
   --gov-on-primary: #ffffff;
   --gov-focus: #183a37;
   --gov-error: #9b1c1c;
-  --gov-font: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", system-ui, sans-serif;
-  --gov-heading-font: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+  --gov-font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --gov-heading-font: "Fraunces", Georgia, "Times New Roman", serif;
   --gov-heading: #183a37;
   --gov-header-bg: #fffaf3;
   --gov-header-fg: #183a37;
@@ -66,8 +66,8 @@
   --gov-on-primary: #ffffff;
   --gov-focus: #ceb888;
   --gov-error: #8b0000;
-  --gov-font: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
-  --gov-heading-font: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --gov-font: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --gov-heading-font: "Source Serif 4", Georgia, "Times New Roman", serif;
   --gov-heading: #5c0f1f;
   --gov-header-bg: #ffffff;
   --gov-header-fg: #5c0f1f;
@@ -92,8 +92,8 @@
   --gov-on-primary: #ffffff;
   --gov-focus: #f5a623;
   --gov-error: #b3261e;
-  --gov-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
-  --gov-heading-font: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+  --gov-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --gov-heading-font: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --gov-heading: #0f1c2e;
   --gov-header-bg: #0f1c2e;
   --gov-header-fg: #ffffff;
