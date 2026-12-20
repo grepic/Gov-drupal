@@ -1,0 +1,9 @@
+name: Gov Media Gallery
+type: module
+description: "Photo albums, videos, audio, oral histories and stories with transcripts, grouped in collections. Stories sent by the public stay unpublished until the person's consent is ticked."
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- drupal:image
+gov_group: Content

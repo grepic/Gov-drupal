@@ -50,6 +50,38 @@ types:
       eligibility:
         type: textarea
         label: Who can apply
+      icon:
+        type: select
+        label: Icon on the home page
+        help: Services with an icon show as "I want to…" tiles at the top of the home page.
+        hidden: true
+        options:
+          pay: Pay
+          report: Report
+          permit: Permit
+          trash: Trash
+          water: Water
+          calendar: Calendar
+          meeting: Meeting
+          jobs: Jobs
+          map: Map
+          police: Police
+          fire: Fire
+          parks: Parks
+          library: Library
+          court: Court
+          documents: Documents
+          contact: Contact
+          apply: Apply
+          visit: Visit
+          give: Give
+          search: Search
+          bus: Bus
+          home: Home
+          business: Business
+          alert: Alert
+          info: Info
+          school: School
 vocabularies:
   gov_service_category:
     label: Service categories

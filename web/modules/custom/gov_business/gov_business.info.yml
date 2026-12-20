@@ -1,0 +1,8 @@
+name: Gov Business Directory
+type: module
+description: 'Local business and tenant directory: categories, ownership (locally, minority, women, veteran owned), address and suite, hours, contacts and a map pin. Businesses can ask to be listed through a form.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Sector

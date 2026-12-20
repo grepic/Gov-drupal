@@ -10,7 +10,7 @@ use Drupal\gov_events\Ical;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * /events/calendar.ics – upcoming events as iCalendar.
+ * /events/calendar.ics – upcoming events as iCalendar; ?department=12 for one department.
  */
 final class IcalController extends ControllerBase {
 
@@ -18,8 +18,13 @@ final class IcalController extends ControllerBase {
     $tz = $this->config('system.date')->get('timezone.default') ?: 'UTC';
     $now = (new DrupalDateTime('now', 'UTC'))->format('Y-m-d\TH:i:s');
     $storage = $this->entityTypeManager()->getStorage('node');
-    $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'gov_event')->condition('status', 1)
-      ->condition('field_event_start', $now, '>=')->sort('field_event_start')->range(0, 200)->execute();
+    $q = $storage->getQuery()->accessCheck(TRUE)->condition('type', 'gov_event')->condition('status', 1)
+      ->condition('field_event_start', $now, '>=')->sort('field_event_start')->range(0, 200);
+    $dept = gov_events_department();
+    if ($dept) {
+      $q->condition('field_event_department', $dept);
+    }
+    $ids = $q->execute();
     $local = fn(?string $utc) => $utc ? (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))->setTimezone(new \DateTimeZone($tz))->format('Y-m-d\TH:i') : '';
     $events = [];
     foreach ($storage->loadMultiple($ids) as $node) {

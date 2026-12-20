@@ -30,8 +30,13 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
  *     vocabularies: [gov_event_type]
  *     fields:
  *       start: { type: datetime, label: Starts, required: true }
+ *       photos: { type: attachment, label: Files, multiple: true }
  * vocabularies:
  *   gov_event_type: { label: 'Event types', terms: [Community, Workshop] }
+ * extend:                    # fields and vocabularies added to another feature's type
+ *   gov_person:
+ *     fields: { expertise: { type: textarea, label: Expertise } }
+ *     vocabularies: [gov_school]
  * @endcode
  */
 final class ModelManager {
@@ -163,38 +168,7 @@ final class ModelManager {
       $view->setComponent('field_gov_body', ['label' => 'hidden', 'weight' => 50]);
       $teaser->setComponent('field_gov_summary', ['label' => 'hidden', 'weight' => 0]);
 
-      $weight = 0;
-      foreach ($t['fields'] ?? [] as $key => $f) {
-        $name = self::fieldName($bundle, $key);
-        [$type, $storageSettings, $fieldSettings] = self::TYPES[$f['type'] ?? 'text'] ?? self::TYPES['text'];
-        if (($f['type'] ?? '') === 'select') {
-          // Runtime format (value => label); Drupal converts it to config format on save.
-          $storageSettings['allowed_values'] = [];
-          foreach ($f['options'] ?? [] as $value => $label) {
-            $storageSettings['allowed_values'][(string) $value] = (string) $label;
-          }
-        }
-        if (($f['type'] ?? '') === 'post') {
-          $fieldSettings['handler'] = 'default:node';
-          $fieldSettings['handler_settings'] = ['target_bundles' => [($f['bundle'] ?? 'page') => ($f['bundle'] ?? 'page')]];
-        }
-        $this->field($name, $bundle, $f['label'] ?? $key, $type, $storageSettings, $fieldSettings, !empty($f['required']), $enforced, $f['help'] ?? '');
-        $weight++;
-        $form->setComponent($name, ['weight' => $weight]);
-        if (empty($f['hidden'])) {
-          $view->setComponent($name, ['label' => 'inline', 'weight' => $weight] + $this->formatter($f['type'] ?? 'text'));
-        }
-      }
-
-      foreach ($t['vocabularies'] ?? [] as $vid) {
-        $name = self::vocabField($vid);
-        $this->field($name, $bundle, $this->vocabLabel($vid), 'entity_reference', ['target_type' => 'taxonomy_term'], [
-          'handler' => 'default:taxonomy_term',
-          'handler_settings' => ['target_bundles' => [$vid => $vid], 'auto_create' => FALSE],
-        ], FALSE, $enforced, '', -1);
-        $form->setComponent($name, ['type' => 'options_select', 'weight' => 40]);
-        $view->setComponent($name, ['label' => 'inline', 'weight' => 45, 'type' => 'entity_reference_label']);
-      }
+      $this->addFields($bundle, $t['fields'] ?? [], $t['vocabularies'] ?? [], $enforced, $form, $view, 0);
 
       $form->save();
       $view->save();
@@ -203,6 +177,77 @@ final class ModelManager {
       if (!empty($t['path'])) {
         $this->listing($module, $bundle, $t);
       }
+    }
+
+    // Fields this module adds to other features' types, and fields other installed modules add to this one's.
+    foreach ($model['extend'] ?? [] as $bundle => $ext) {
+      $this->extend($module, (string) $bundle, (array) $ext);
+    }
+    foreach (array_keys($this->moduleHandler->getModuleList()) as $other) {
+      if ($other === $module || !str_starts_with($other, 'gov_')) {
+        continue;
+      }
+      foreach ($this->load($other)['extend'] ?? [] as $bundle => $ext) {
+        if (isset($model['types'][$bundle])) {
+          $this->extend($other, (string) $bundle, (array) $ext);
+        }
+      }
+    }
+  }
+
+  /**
+   * Adds a module's extra fields and vocabularies to a type another module owns, if it exists.
+   */
+  private function extend(string $module, string $bundle, array $ext): void {
+    if (!$this->entityTypeManager->getStorage('node_type')->load($bundle)) {
+      return;
+    }
+    $form = $this->displayRepository->getFormDisplay('node', $bundle);
+    $view = $this->displayRepository->getViewDisplay('node', $bundle);
+    $this->addFields($bundle, $ext['fields'] ?? [], $ext['vocabularies'] ?? [], ['enforced' => ['module' => [$module]]], $form, $view, 20);
+    $form->save();
+    $view->save();
+  }
+
+  /**
+   * Creates model fields and vocabulary references on a bundle and places them on the displays.
+   */
+  private function addFields(string $bundle, array $fields, array $vocabularies, array $enforced, $form, $view, int $weight): void {
+    foreach ($fields as $key => $f) {
+      $name = self::fieldName($bundle, (string) $key);
+      [$type, $storageSettings, $fieldSettings] = self::TYPES[$f['type'] ?? 'text'] ?? self::TYPES['text'];
+      if (($f['type'] ?? '') === 'select') {
+        // Runtime format (value => label); Drupal converts it to config format on save.
+        $storageSettings['allowed_values'] = [];
+        foreach ($f['options'] ?? [] as $value => $label) {
+          $storageSettings['allowed_values'][(string) $value] = (string) $label;
+        }
+      }
+      if (($f['type'] ?? '') === 'post') {
+        $fieldSettings['handler'] = 'default:node';
+        $fieldSettings['handler_settings'] = ['target_bundles' => [($f['bundle'] ?? 'page') => ($f['bundle'] ?? 'page')]];
+      }
+      if (!empty($f['extensions'])) {
+        $fieldSettings['file_extensions'] = (string) $f['extensions'];
+      }
+      if (!empty($f['uri_scheme'])) {
+        $storageSettings['uri_scheme'] = (string) $f['uri_scheme'];
+      }
+      $this->field($name, $bundle, $f['label'] ?? $key, $type, $storageSettings, $fieldSettings, !empty($f['required']), $enforced, $f['help'] ?? '', !empty($f['multiple']) ? -1 : 1);
+      $weight++;
+      $form->setComponent($name, ['weight' => $weight]);
+      if (empty($f['hidden'])) {
+        $view->setComponent($name, ['label' => 'inline', 'weight' => $weight] + $this->formatter($f['type'] ?? 'text'));
+      }
+    }
+    foreach ($vocabularies as $vid) {
+      $name = self::vocabField($vid);
+      $this->field($name, $bundle, $this->vocabLabel($vid), 'entity_reference', ['target_type' => 'taxonomy_term'], [
+        'handler' => 'default:taxonomy_term',
+        'handler_settings' => ['target_bundles' => [$vid => $vid], 'auto_create' => FALSE],
+      ], FALSE, $enforced, '', -1);
+      $form->setComponent($name, ['type' => 'options_select', 'weight' => 40]);
+      $view->setComponent($name, ['label' => 'inline', 'weight' => 45, 'type' => 'entity_reference_label']);
     }
   }
 

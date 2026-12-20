@@ -6,6 +6,7 @@ recipes:
 - gov_base
 install:
 - gov_analytics
+- gov_business
 - gov_directory
 - gov_documents
 - gov_econdev
@@ -16,3 +17,4 @@ install:
 - gov_search
 - gov_slides
 - gov_social
+- gov_stats

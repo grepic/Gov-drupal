@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for gov_facilities.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds virtual tour, rental packet and the bookings type to existing sites.
+ */
+function gov_facilities_update_11001(): void {
+  \Drupal::service('gov_core.model')->install('gov_facilities');
+}

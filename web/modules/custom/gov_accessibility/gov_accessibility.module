@@ -79,3 +79,48 @@ function gov_accessibility_page_attachments(array &$attachments): void {
     '#value' => ':focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}',
   ], 'gov_accessibility_base'];
 }
+
+/**
+ * Checks every published node again and keeps a summary.
+ *
+ * @return array{scanned:int,with_issues:int,issues:int,time:int}
+ */
+function gov_accessibility_scan_all(int $max = 3000): array {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $store = \Drupal::keyValue('gov_accessibility');
+  $ids = \Drupal::entityQuery('node')->accessCheck(FALSE)->condition('status', 1)->range(0, $max)->execute();
+  $sum = ['scanned' => 0, 'with_issues' => 0, 'issues' => 0, 'time' => \Drupal::time()->getRequestTime()];
+  foreach (array_chunk(array_values($ids), 50) as $chunk) {
+    foreach ($storage->loadMultiple($chunk) as $node) {
+      $html = '';
+      foreach (['field_gov_body', 'body'] as $field) {
+        if ($node->hasField($field) && !$node->get($field)->isEmpty()) {
+          $html .= (string) $node->get($field)->value;
+        }
+      }
+      $issues = Checker::check($html);
+      $sum['scanned']++;
+      if ($issues) {
+        $store->set((string) $node->id(), $issues);
+        $sum['with_issues']++;
+        $sum['issues'] += count($issues);
+      }
+      else {
+        $store->delete((string) $node->id());
+      }
+    }
+    $storage->resetCache($chunk);
+  }
+  \Drupal::state()->set('gov_accessibility.last_scan', $sum);
+  return $sum;
+}
+
+/**
+ * Implements hook_cron(): a whole-site scan once a week.
+ */
+function gov_accessibility_cron(): void {
+  $last = (array) \Drupal::state()->get('gov_accessibility.last_scan', []);
+  if (\Drupal::time()->getRequestTime() - (int) ($last['time'] ?? 0) > 7 * 86400) {
+    gov_accessibility_scan_all();
+  }
+}

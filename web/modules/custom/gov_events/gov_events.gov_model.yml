@@ -37,6 +37,11 @@ types:
       organizer:
         type: text
         label: Organizer
+      department:
+        type: post
+        label: Department calendar
+        bundle: gov_department
+        help: Shows the event on that department's calendar (Parks, Library, Police…). Needs Departments switched on.
       accessibility:
         type: textarea
         label: Accessibility information

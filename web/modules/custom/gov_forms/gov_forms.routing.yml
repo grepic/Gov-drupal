@@ -23,3 +23,22 @@ gov_forms.api:
     parameters:
       node:
         type: entity:node
+gov_forms.status:
+  path: '/request-status'
+  defaults:
+    _controller: '\Drupal\gov_forms\Controller\StatusController::page'
+    _title: 'Check a request'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+gov_forms.status_api:
+  path: '/api/gov/requests/{ref}'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\gov_forms\Controller\ApiController::status'
+  requirements:
+    _access: 'TRUE'
+    ref: '\d{1,10}-[A-Za-z0-9]{4}'
+  options:
+    no_cache: TRUE

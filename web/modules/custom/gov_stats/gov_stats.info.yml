@@ -1,0 +1,9 @@
+name: Gov Facts & Figures
+type: module
+description: '"By the numbers" figures (population, students, acres of parks, graduates employed) shown as a band on the home page.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- drupal:block
+gov_group: Content

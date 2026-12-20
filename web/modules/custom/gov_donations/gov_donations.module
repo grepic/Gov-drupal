@@ -58,5 +58,15 @@ function gov_donations_node_view(array &$build, NodeInterface $node, EntityViewD
       '#attributes' => ['class' => ['button', 'button--primary'], 'rel' => 'noopener'],
       '#weight' => -4,
     ];
+    $monthly = $node->hasField(ModelManager::fieldName('gov_campaign', 'monthly_url')) ? (string) $f('monthly_url')->uri : '';
+    if (str_starts_with($monthly, 'https://')) {
+      $build['gov_monthly'] = [
+        '#type' => 'link',
+        '#title' => t('Give monthly'),
+        '#url' => Url::fromUri($monthly),
+        '#attributes' => ['class' => ['button'], 'rel' => 'noopener'],
+        '#weight' => -4,
+      ];
+    }
   }
 }

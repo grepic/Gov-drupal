@@ -5,4 +5,5 @@ package: Gov Site
 core_version_requirement: ^11
 dependencies:
 - gov_core:gov_core
+- drupal:block
 gov_group: Content

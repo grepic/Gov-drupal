@@ -9,6 +9,7 @@ use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\gov_search\Synonyms;
 use Symfony\Component\HttpFoundation\Request;
+use Drupal\gov_core\Llms;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -54,18 +55,36 @@ final class SearchController extends ControllerBase {
    */
   public function llms(): Response {
     $site = $this->config('system.site');
-    $lines = ['# ' . $site->get('name'), '', '> ' . $site->get('slogan'), '', '## Sections', ''];
+    $base = \Drupal::request()->getSchemeAndHttpHost();
+    $sections = [];
     foreach ($this->entityTypeManager()->getStorage('view')->loadByProperties(['tag' => 'gov']) as $view) {
       $path = $view->getDisplay('page_1')['display_options']['path'] ?? '';
       if ($path) {
-        $lines[] = '- [' . $view->label() . '](/' . $path . ')';
+        $sections[] = ['label' => (string) $view->label(), 'url' => $base . '/' . $path];
       }
     }
-    $lines[] = '';
-    $lines[] = 'Search API: /api/gov/search?q=';
-    return new Response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+    $items = [];
+    $storage = $this->entityTypeManager()->getStorage('node');
+    $types = $this->entityTypeManager()->getStorage('node_type');
+    // The things people ask a chatbot about most: services, departments, FAQs and current news.
+    foreach (['gov_service' => 40, 'gov_department' => 40, 'gov_faq' => 40, 'gov_degree' => 40, 'gov_facility' => 40, 'gov_news' => 10, 'page' => 30] as $bundle => $limit) {
+      $type = $types->load($bundle);
+      if (!$type) {
+        continue;
+      }
+      $ids = $storage->getQuery()->accessCheck(TRUE)->condition('type', $bundle)->condition('status', 1)->sort('changed', 'DESC')->range(0, $limit)->execute();
+      foreach ($storage->loadMultiple($ids) as $node) {
+        $items[] = [
+          'title' => (string) $node->label(),
+          'url' => $node->toUrl('canonical', ['absolute' => TRUE])->toString(),
+          'summary' => $node->hasField('field_gov_summary') ? (string) $node->get('field_gov_summary')->value : '',
+          'section' => $bundle === 'page' ? 'Key pages' : (string) $type->label(),
+        ];
+      }
+    }
+    $text = Llms::build(['name' => (string) $site->get('name'), 'description' => (string) $site->get('slogan'), 'url' => $base . '/'], $sections, $items);
+    return new Response($text . "\nSearch API (JSON): " . $base . "/api/gov/search?q=\n", 200, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Robots-Tag' => 'noindex']);
   }
-
 
   /**
    * Admin report: what people search for and what finds nothing.

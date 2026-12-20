@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for gov_core.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds the basic page type (with an optional form under the text) to existing sites.
+ */
+function gov_core_update_11001(): void {
+  \Drupal::service('gov_core.model')->install('gov_core');
+}

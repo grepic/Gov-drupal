@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for gov_events.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds the department calendar field to existing sites.
+ */
+function gov_events_update_11001(): void {
+  \Drupal::service('gov_core.model')->install('gov_events');
+}

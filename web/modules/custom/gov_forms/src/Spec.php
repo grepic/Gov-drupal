@@ -11,7 +11,13 @@ namespace Drupal\gov_forms;
 
 final class Spec {
 
-	public const TYPES = array( 'text', 'email', 'tel', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox' );
+	public const TYPES = array( 'text', 'email', 'tel', 'number', 'date', 'textarea', 'select', 'radio', 'checkbox', 'file' );
+
+	/** File types a form accepts as attachments (photo of a pothole, résumé, site plan). */
+	public const FILE_TYPES = array( 'pdf', 'jpg', 'jpeg', 'png', 'gif', 'heic', 'webp', 'doc', 'docx', 'xls', 'xlsx', 'txt', 'csv' );
+
+	/** Largest attachment, in bytes (10 MB). */
+	public const FILE_MAX = 10485760;
 
 	/** @return array<int,array{type:string,label:string,name:string,required:bool,options:string[]}> */
 	public static function parse( string $spec ): array {
@@ -56,6 +62,9 @@ final class Spec {
 		$values = array();
 		$errors = array();
 		foreach ( $fields as $f ) {
+			if ( 'file' === $f['type'] ) {
+				continue; // Checked by upload_error() against the uploaded file.
+			}
 			$v = $raw[ $f['name'] ] ?? '';
 			$v = is_array( $v ) ? '' : trim( (string) $v );
 			$v = mb_substr( strip_tags( $v ), 0, 'textarea' === $f['type'] ? 5000 : 500 );
@@ -178,5 +187,101 @@ final class Spec {
 			'body'   => $body,
 			'fields' => $out,
 		);
+	}
+
+	/**
+	 * Checks one uploaded file for a "file" field.
+	 *
+	 * @param array      $f      Field from parse().
+	 * @param array|null $upload ['name' => original name, 'size' => bytes, 'error' => PHP upload error] or null when none was sent.
+	 * @return string Error message, or '' when the file (or its absence) is fine.
+	 */
+	public static function upload_error( array $f, ?array $upload ): string {
+		$none = null === $upload || ( (int) ( $upload['error'] ?? 0 ) === 4 ) || '' === (string) ( $upload['name'] ?? '' );
+		if ( $none ) {
+			return $f['required'] ? sprintf( 'Attach %s', mb_strtolower( $f['label'] ) ) : '';
+		}
+		if ( (int) ( $upload['error'] ?? 0 ) !== 0 || (int) ( $upload['size'] ?? 0 ) > self::FILE_MAX ) {
+			return sprintf( '%s must be smaller than 10 MB', $f['label'] );
+		}
+		$ext = strtolower( pathinfo( (string) $upload['name'], PATHINFO_EXTENSION ) );
+		if ( ! in_array( $ext, self::FILE_TYPES, true ) ) {
+			return sprintf( '%s must be a PDF, photo, Word, Excel or text file', $f['label'] );
+		}
+		return '';
+	}
+
+	/** A safe stored name for an upload: random prefix, plain characters, original extension. */
+	public static function stored_name( string $original, string $random ): string {
+		$ext  = strtolower( pathinfo( $original, PATHINFO_EXTENSION ) );
+		$base = trim( preg_replace( '/[^a-z0-9]+/', '-', strtolower( pathinfo( $original, PATHINFO_FILENAME ) ) ), '-' ) ?: 'file';
+		return substr( preg_replace( '/[^a-z0-9]/', '', strtolower( $random ) ), 0, 16 ) . '-' . substr( $base, 0, 40 ) . '.' . $ext;
+	}
+
+	/**
+	 * Reference number for a stored submission, given to the resident so they can check its status.
+	 * The check letters stop anyone from reading other requests by counting up.
+	 */
+	public static function ref( int $id, string $secret ): string {
+		return $id . '-' . self::check( $id, $secret );
+	}
+
+	/** The submission id in a reference number, or 0 when the number is wrong. */
+	public static function ref_id( string $ref, string $secret ): int {
+		if ( ! preg_match( '/^\s*(\d{1,10})-([A-Za-z0-9]{4})\s*$/', $ref, $m ) ) {
+			return 0;
+		}
+		return hash_equals( self::check( (int) $m[1], $secret ), strtoupper( $m[2] ) ) ? (int) $m[1] : 0;
+	}
+
+	private static function check( int $id, string $secret ): string {
+		$alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+		$h        = hash_hmac( 'sha256', (string) $id, $secret, true );
+		$out      = '';
+		for ( $i = 0; $i < 4; $i++ ) {
+			$out .= $alphabet[ ord( $h[ $i ] ) % 32 ];
+		}
+		return $out;
+	}
+
+	/**
+	 * Whether a requested time overlaps a booking that is already confirmed.
+	 *
+	 * @param string                 $start    Requested start, "Y-m-d H:i" or "Y-m-dTH:i" (a date alone means the whole day).
+	 * @param string                 $end      Requested end, may be ''.
+	 * @param array<int,array{0:string,1:string}> $booked  Confirmed [start, end] pairs in the same format.
+	 */
+	public static function overlaps( string $start, string $end, array $booked ): bool {
+		list( $a, $b ) = self::span( $start, $end );
+		if ( null === $a ) {
+			return false;
+		}
+		foreach ( $booked as $pair ) {
+			list( $c, $d ) = self::span( (string) ( $pair[0] ?? '' ), (string) ( $pair[1] ?? '' ) );
+			if ( null !== $c && $a < $d && $c < $b ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return array{0:?int,1:?int} Unix seconds, end exclusive. */
+	private static function span( string $start, string $end ): array {
+		$start = str_replace( 'T', ' ', trim( $start ) );
+		$end   = str_replace( 'T', ' ', trim( $end ) );
+		if ( '' === $start ) {
+			return array( null, null );
+		}
+		$whole = 10 === strlen( $start );
+		$a     = strtotime( ( $whole ? $start . ' 00:00' : $start ) . ' UTC' );
+		if ( false === $a ) {
+			return array( null, null );
+		}
+		if ( '' === $end ) {
+			$b = $whole ? $a + 86400 : $a + 3600;
+		} else {
+			$b = 10 === strlen( $end ) ? strtotime( $end . ' 00:00 UTC' ) + 86400 : strtotime( $end . ' UTC' );
+		}
+		return array( $a, false === $b || $b <= $a ? $a + 3600 : $b );
 	}
 }

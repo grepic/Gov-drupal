@@ -8,7 +8,7 @@ types:
         type: textarea
         label: Form fields
         required: true
-        help: 'One field per line: type | label | required | options. Types: text, email, tel, number, date, textarea, select, radio, checkbox. Example: select | Request type | required | Pothole, Streetlight, Other'
+        help: 'One field per line: type | label | required | options. Types: text, email, tel, number, date, textarea, select, radio, checkbox, file. Example: select | Request type | required | Pothole, Streetlight, Other'
         hidden: true
       recipients:
         type: text
@@ -32,6 +32,14 @@ types:
           gov_listing: Tourism listing
           gov_news: News story
           gov_person: Directory entry
+          gov_business: Business or tenant listing
+          gov_album: Story or media (oral history, alumni story)
+          gov_booking: Facility booking (on a facility page)
+        hidden: true
+      track:
+        type: checkbox
+        label: Give a reference number residents can track
+        help: 'For service requests (311), permits and complaints. The resident sees the number, gets it by email and can check the status at /request-status.'
         hidden: true
       limit:
         type: number
@@ -55,9 +63,19 @@ types:
         type: select
         label: Status
         options:
-          new: New
+          new: Received
           in_progress: In progress
-          done: Done
+          waiting: Waiting for information
+          done: Completed
+          closed: Closed
+      ref:
+        type: text
+        label: Reference number
       data:
         type: textarea
         label: Answers
+      files:
+        type: attachment
+        label: Attached files
+        multiple: true
+        extensions: 'pdf jpg jpeg png gif heic webp doc docx xls xlsx txt csv'

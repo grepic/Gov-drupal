@@ -1,8 +1,9 @@
 name: Gov Forms
 type: module
-description: 'Accessible online forms that replace PDF forms: simple field definitions, error summary, spam protection without CAPTCHA, email notification and stored submissions.'
+description: 'Accessible online forms that replace PDF forms: simple field definitions, file attachments, error summary, spam protection without CAPTCHA, email notification, stored submissions with reference numbers residents can track at /request-status, and facility bookings without double booking.'
 package: Gov Site
 core_version_requirement: ^11
 dependencies:
 - gov_core:gov_core
+- drupal:file
 gov_group: Engagement

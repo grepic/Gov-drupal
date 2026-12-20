@@ -1,0 +1,5 @@
+gov_accessibility.report:
+  title: 'Accessibility report'
+  description: 'Accessibility problems found in published content, page by page.'
+  route_name: gov_accessibility.report
+  parent: system.admin_reports

@@ -6,6 +6,7 @@ recipes:
 install:
 - gov_alerts
 - gov_boards
+- gov_business
 - gov_departments
 - gov_documents
 - gov_events

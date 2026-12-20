@@ -16,6 +16,7 @@ install:
 - gov_facilities
 - gov_faq
 - gov_forms
+- gov_gallery
 - gov_jobs
 - gov_maps
 - gov_meetings
@@ -26,4 +27,5 @@ install:
 - gov_search
 - gov_slides
 - gov_social
+- gov_stats
 - gov_workflow

@@ -1,0 +1,59 @@
+types:
+  gov_business:
+    label: Business
+    label_plural: Business directory
+    description: A local business or a tenant of a building.
+    path: businesses
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - gov_business_category
+    - gov_business_tag
+    fields:
+      address:
+        type: textarea
+        label: Address
+      suite:
+        type: text
+        label: Suite / unit
+        help: For tenants of a building the city or authority owns.
+      phone:
+        type: tel
+        label: Phone
+      email:
+        type: email
+        label: Email
+      website:
+        type: url
+        label: Website
+      hours:
+        type: textarea
+        label: Hours
+      lat:
+        type: number
+        label: Latitude
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        hidden: true
+vocabularies:
+  gov_business_category:
+    label: Business categories
+    terms:
+    - Food & drink
+    - Shopping
+    - Professional services
+    - Health & wellness
+    - Arts & culture
+    - Nonprofits
+    - Lodging
+  gov_business_tag:
+    label: Ownership
+    terms:
+    - Locally owned
+    - Minority-owned
+    - Women-owned
+    - Veteran-owned
+    - Black-owned

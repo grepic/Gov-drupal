@@ -21,14 +21,14 @@ module, so a site switches on exactly what a project asks for.
 
 | Module | What it adds |
 |---|---|
-| gov_accessibility (required) | Content check on save (alt text, headings, link text, tables), visible focus styles |
+| gov_accessibility (required) | Content check on save (alt text, headings, link text, tables), whole-site report `/admin/reports/gov-accessibility` with a weekly rescan, visible focus styles |
 | gov_security (required) | Security headers, no generator tag |
 | gov_seo | Meta and Open Graph tags, JSON-LD (Article, Event, FAQ, GovernmentService…) |
-| gov_search | Synonyms, JSON search API `/api/gov/search`, `/llms.txt`, search words report (`/admin/reports/gov-search`, no visitor data) |
+| gov_search | Synonyms, JSON search API `/api/gov/search`, `/llms.txt` with services, departments, FAQs and news for AI assistants, search words report (`/admin/reports/gov-search`, no visitor data) |
 | gov_redirects | Legacy URL redirects with CSV import (`drush gov:redirects-import`); `GET /api/gov/redirect?path=` for a headless frontend |
 | gov_news | News articles with topics |
-| gov_events | Events with upcoming listing and iCal feed `/events/calendar.ics` |
-| gov_departments | Departments and services |
+| gov_events | Events with upcoming listing and iCal feed `/events/calendar.ics`; department calendars `/events?department=12` |
+| gov_departments | Departments and services; "I want to…" icon tiles on the home page; link to each department's calendar |
 | gov_directory | Staff directory |
 | gov_documents | Documents, forms and reports library |
 | gov_meetings | Meetings, agendas and minutes |
@@ -40,21 +40,25 @@ module, so a site switches on exactly what a project asks for.
 | gov_workflow | Draft, review, published, archived; author and approver roles; "Unpublish on" date per page (cron) |
 | gov_tourism | Listings, itineraries, towns |
 | gov_econdev | Available properties and incentives |
-| gov_forms | Online forms defined one field per line (same syntax as gov-wordpress), error messages, spam traps, stored submissions, email; routing by answer ("Pothole = roads@city.gov"), limits for registrations, a submission can become a draft event, listing or news item; JSON API `/api/gov/forms/{id}`; any page can show a form |
+| gov_forms | Online forms defined one field per line (same syntax as gov-wordpress), file attachments, error messages, spam traps, stored submissions, email; routing by answer ("Pothole = roads@city.gov"), reference numbers residents track at `/request-status` (and `/api/gov/requests/{ref}`) with an email at each status change, limits for registrations, a submission can become a draft event, listing, business, story or facility booking; JSON API `/api/gov/forms/{id}` (JSON or multipart with files); any page can show a form |
 | gov_analytics | GA4 with Consent Mode v2 and a consent banner; settings at `/admin/config/gov/analytics` |
 | gov_newsletter | Email updates with topics (news, events, meetings, alerts), double opt-in, one-click unsubscribe, CSV export, webhook to GovDelivery/Mailchimp; "notify me": first publish of a mapped type calls the webhook and can email subscribers; `POST /api/gov/subscribe?_format=json` for a headless frontend |
 | gov_multilingual | Core Language and Content Translation for every gov type (Spanish added), shared dates and numbers, language switcher; "Machine translation button" block that loads Google Translate only when pressed |
 | gov_sso | Staff sign-in with OpenID Connect (Entra ID, Okta, Google, Keycloak): PKCE, allowed domains, group-to-role mapping |
-| gov_facilities | Parks, halls and rooms for rent: capacity, amenities, rates, hours, booking link or form, map point |
+| gov_facilities | Parks, halls and rooms for rent: capacity, amenities, rates, hours, virtual tour, rental packet, booking link or form, map point; times already booked on the page and at `/api/gov/facilities/{id}/availability`; booking requests that refuse taken times, confirmed by email when staff publish them |
 | gov_programs | Classes and recreation programs: dates, ages, fee, places, registration link or form with a limit |
 | gov_boards | Boards and commissions: members, open seats, apply form, recent meetings |
-| gov_donations | Ways to give: goal, progress bar, Donate link to an outside page (no payments on the site) |
+| gov_donations | Ways to give: goal, progress bar, Donate and monthly giving links to an outside page (no payments on the site); sponsors and partners by level |
 | gov_timeline | History milestones and a timeline block |
 | gov_slides | Home page slides, accessible, no autoplay unless switched on (with Pause) |
 | gov_social | Social profile links in the footer, plain share links on pages (no tracking scripts) |
 | gov_portfolio | Company sites: projects and case studies |
 | gov_testimonials | Client quotes; cannot be published without the person's consent |
 | gov_pricing | Price list and plans, recommended plan |
+| gov_gallery | Photo albums, video, audio, oral histories and stories with transcripts, in collections; stories need the person's consent before they are published |
+| gov_business | Business and tenant directory: categories, ownership tags, suite, hours, contacts, map point |
+| gov_stats | "By the numbers" figures band on the home page |
+| gov_academics | Universities and law schools: degrees and programs (Apply, Request information, Visit), course catalog, centers and clinics, colleges and subjects, faculty profile fields on the Directory |
 | gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
 
 ### Recipes
@@ -77,6 +81,8 @@ Switching features:
 vendor/bin/drush gov:enable gov_tourism
 vendor/bin/drush gov:disable gov_faq            # refuses while FAQ content exists
 vendor/bin/drush gov:profile gov_small_town --dry-run
+vendor/bin/drush gov:demo web/modules/custom/gov_core/demo/riverton.json   # demo content (same file as WordPress)
+vendor/bin/drush gov:import-site https://www.oldcity.gov --limit=200 --dry-run   # copy pages from an old site + redirects
 ```
 
 ## Tests

@@ -1,0 +1,16 @@
+<?php
+
+/**
+ * @file
+ * Updates for gov_departments.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds service icons and the quick links block to existing sites.
+ */
+function gov_departments_update_11001(): void {
+  \Drupal::service('gov_core.model')->install('gov_departments');
+  \Drupal\gov_core\BlockPlacer::place('gov_departments', 'gov_quick_links', 'highlighted', -10);
+}

@@ -1,0 +1,3 @@
+block.settings.gov_stats:
+  type: block_settings
+  label: 'Facts & figures block'

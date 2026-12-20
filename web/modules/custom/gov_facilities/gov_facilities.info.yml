@@ -1,6 +1,6 @@
 name: Gov Facilities
 type: module
-description: 'Parks, shelters, community rooms and halls you can book: capacity, amenities, rates, hours, accessibility, a map pin and a reservation request form or outside booking link.'
+description: 'Parks, shelters, community rooms and halls you can book: capacity, amenities, rates, hours, accessibility, virtual tour, rental packet, a map pin, the times already booked and a booking request form that refuses times already taken, or an outside booking link.'
 package: Gov Site
 core_version_requirement: ^11
 dependencies:

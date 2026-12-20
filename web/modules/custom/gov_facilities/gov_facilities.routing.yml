@@ -1,0 +1,12 @@
+gov_facilities.availability:
+  path: '/api/gov/facilities/{node}/availability'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\gov_facilities\Controller\AvailabilityController::busy'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    parameters:
+      node:
+        type: entity:node

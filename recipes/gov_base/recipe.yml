@@ -2,6 +2,8 @@ name: Gov base
 description: Gov Core, accessibility, security, SEO and the Gov Base theme. Every
   gov site starts here.
 type: Site
+recipes:
+- core/recipes/basic_html_format_editor
 install:
 - gov_core
 - gov_accessibility

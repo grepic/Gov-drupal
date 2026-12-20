@@ -1,0 +1,3 @@
+block.settings.gov_quick_links:
+  type: block_settings
+  label: 'Quick links block'

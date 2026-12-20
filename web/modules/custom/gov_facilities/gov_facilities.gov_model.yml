@@ -30,6 +30,12 @@ types:
       accessibility:
         type: textarea
         label: Accessibility
+      tour_url:
+        type: url
+        label: Virtual tour (360° or video)
+      packet:
+        type: attachment
+        label: Rental packet (PDF)
       booking_url:
         type: url
         label: Book online (outside system)
@@ -53,6 +59,29 @@ types:
         type: number
         label: Longitude
         hidden: true
+  gov_booking:
+    label: Facility booking
+    label_plural: Facility bookings
+    description: 'A booking of a facility. Publish it to confirm: confirmed bookings show as taken on the facility page and new requests for that time are refused.'
+    fields:
+      facility:
+        type: post
+        label: Facility
+        bundle: gov_facility
+        required: true
+      start:
+        type: datetime
+        label: Starts
+        required: true
+      end:
+        type: datetime
+        label: Ends
+      organizer:
+        type: text
+        label: Group or organizer
+      attendees:
+        type: number
+        label: Expected attendance
 vocabularies:
   gov_facility_type:
     label: Facility types

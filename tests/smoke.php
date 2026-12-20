@@ -291,6 +291,121 @@ $ok((bool) \Drupal\block\Entity\Block::load($theme . '_gov_slides') && (bool) \D
 $tb = \Drupal::service('plugin.manager.block')->createInstance('gov_translate', []);
 $ok(isset($tb->build()['button']), 'translate button');
 
+// Round 3: attachments, tracked requests, bookings, department calendars, media, business, figures,
+// academics, quick links, accessibility report, llms.txt, pure helpers, demo files.
+foreach (['gov_album', 'gov_business', 'gov_stat', 'gov_degree', 'gov_course', 'gov_center', 'gov_booking', 'gov_sponsor', 'page'] as $bundle) {
+  $ok((bool) $etm->getStorage('node_type')->load($bundle), "node type $bundle exists");
+}
+foreach (['field_person_expertise', 'field_person_publications', 'field_person_cv', 'field_school', 'field_subject'] as $f) {
+  $ok((bool) $etm->getStorage('field_config')->load('node.gov_person.' . $f), "faculty field $f on directory");
+}
+$ok((bool) $etm->getStorage('field_config')->load('node.gov_event.field_event_department'), 'department calendar field');
+$ok((bool) $etm->getStorage('field_config')->load('node.gov_facility.field_facility_tour_url'), 'virtual tour field');
+$ok((bool) $etm->getStorage('field_config')->load('node.page.field_page_form'), 'page form field');
+
+$ref = \Drupal\gov_forms\Spec::ref(77, 'x');
+$ok(\Drupal\gov_forms\Spec::ref_id($ref, 'x') === 77 && \Drupal\gov_forms\Spec::ref_id($ref, 'y') === 0, 'reference numbers');
+$ok(\Drupal\gov_forms\Spec::overlaps('2030-01-01T10:00', '2030-01-01T12:00', [['2030-01-01T11:00', '']]), 'booking overlap');
+$ok(str_contains(\Drupal\gov_core\Llms::build(['name' => 'A', 'description' => '', 'url' => 'https://a/'], [], [['title' => 'T', 'url' => 'https://a/t']]), '- [T](https://a/t)'), 'llms builder');
+$ok(\Drupal\gov_core\Importer::slug('/Departments/Parks.aspx') === 'parks', 'import slug');
+$ok(\Drupal\gov_core\Demo::when('today+1', new \DateTimeImmutable('2030-01-01')) === '2030-01-02', 'relative demo dates');
+
+\Drupal::state()->set('gov_forms.allow_local_files', TRUE);
+\Drupal::state()->set('system.test_mail_collector', []);
+$tmp = tempnam(sys_get_temp_dir(), 'gov');
+file_put_contents($tmp, 'jpeg');
+$tracked = Node::create(['type' => 'gov_form', 'title' => 'Report a concern', 'status' => 1, 'moderation_state' => 'published', 'field_form_spec' => "select | Problem | required | Pothole, Streetlight\nemail | Email | required\nfile | Photo", 'field_form_recipients' => 'clerk@city.gov', 'field_form_track' => 1]);
+$tracked->save();
+$bad = \Drupal\gov_forms\Processor::process($tracked, ['problem' => 'Pothole', 'email' => 'ana@example.com'], ['photo' => ['name' => 'x.exe', 'size' => 1, 'error' => 0, 'tmp_name' => $tmp]]);
+$ok(!$bad['ok'] && isset($bad['errors']['photo']), 'bad attachment refused');
+$r = \Drupal\gov_forms\Processor::process($tracked, ['problem' => 'Pothole', 'email' => 'ana@example.com'], ['photo' => ['name' => 'Hole on 5th.JPG', 'size' => 4, 'error' => 0, 'tmp_name' => $tmp]]);
+$ok($r['ok'] && preg_match('/^\d+-[A-Z2-9]{4}$/', $r['ref']) === 1 && str_contains($r['message'], $r['ref']), 'tracked request gets a reference number');
+$entry = Node::load((int) $r['ref']);
+$ok($entry && $entry->get('field_form_entry_files')->count() === 1 && $entry->get('field_form_entry_files')->entity->getFilename() === 'Hole on 5th.JPG', 'attachment stored with the submission');
+$mails = \Drupal::state()->get('system.test_mail_collector', []);
+$ok(count(array_filter($mails, static fn($m) => $m['key'] === 'received' && $m['to'] === 'ana@example.com')) === 1, 'resident gets the reference number by email');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/api/gov/requests/' . $r['ref']));
+$data = json_decode((string) $res->getContent(), TRUE);
+$ok($res->getStatusCode() === 200 && ($data['label'] ?? '') === 'Received' && !str_contains((string) $res->getContent(), 'ana@'), 'status API without personal answers');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/api/gov/requests/' . ((int) $r['ref'] + 1) . '-AAAA'));
+$ok($res->getStatusCode() === 404, 'wrong reference number not found');
+\Drupal::state()->set('system.test_mail_collector', []);
+$entry->set('field_form_entry_status', 'in_progress')->save();
+$mails = array_values(array_filter(\Drupal::state()->get('system.test_mail_collector', []), static fn($m) => $m['key'] === 'status'));
+$ok(count($mails) === 1 && str_contains((string) $mails[0]['subject'], 'In progress'), 'resident hears about status change');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/request-status', 'GET', ['ref' => $r['ref']]));
+$ok($res->getStatusCode() === 200 && str_contains((string) $res->getContent(), 'In progress'), 'request status page');
+
+$facility = Node::create(['type' => 'gov_facility', 'title' => 'Lakeside Pavilion', 'status' => 1, 'moderation_state' => 'published']);
+$facility->save();
+$day = date('Y-m-d', strtotime('+10 days'));
+Node::create(['type' => 'gov_booking', 'title' => 'Smith reunion', 'status' => 1, 'moderation_state' => 'published', 'field_booking_facility' => $facility->id(), 'field_booking_start' => $day . 'T10:00:00', 'field_booking_end' => $day . 'T14:00:00'])->save();
+$bookingForm = Node::create(['type' => 'gov_form', 'title' => 'Reserve', 'status' => 1, 'moderation_state' => 'published', 'field_form_spec' => "text | Name | required\nemail | Email | required\ntext | Start | required\ntext | End", 'field_form_creates' => 'gov_booking']);
+$bookingForm->save();
+$clash = \Drupal\gov_forms\Processor::process($bookingForm, ['name' => 'Lee party', 'email' => 'lee@example.com', 'start' => $day . 'T13:00', 'end' => $day . 'T16:00'], [], (int) $facility->id());
+$ok(!$clash['ok'] && isset($clash['errors']['start']), 'taken time refused');
+$fine = \Drupal\gov_forms\Processor::process($bookingForm, ['name' => 'Lee party', 'email' => 'lee@example.com', 'start' => $day . 'T15:00', 'end' => $day . 'T18:00'], [], (int) $facility->id());
+$ok($fine['ok'], 'free time accepted');
+$pending = $etm->getStorage('node')->loadByProperties(['type' => 'gov_booking', 'title' => 'Lee party']);
+$pending = reset($pending);
+$ok($pending && !$pending->isPublished() && (int) $pending->get('field_booking_facility')->target_id === (int) $facility->id(), 'booking waits for staff, tied to the facility');
+\Drupal::state()->set('system.test_mail_collector', []);
+$pending->setPublished()->set('moderation_state', 'published')->save();
+$mails = array_values(array_filter(\Drupal::state()->get('system.test_mail_collector', []), static fn($m) => $m['key'] === 'approved'));
+$ok(count($mails) === 1 && $mails[0]['to'] === 'lee@example.com' && str_contains(implode("\n", (array) $mails[0]['body']), 'Lakeside Pavilion'), 'booking confirmed by email');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/api/gov/facilities/' . $facility->id() . '/availability'));
+$data = json_decode((string) $res->getContent(), TRUE);
+$ok(count($data['busy'] ?? []) === 2 && !str_contains((string) $res->getContent(), 'Lee'), 'availability API: busy times only');
+$ok(!$pending->access('view', new \Drupal\Core\Session\AnonymousUserSession()), 'bookings hidden from the public');
+$html = (string) \Drupal::service('renderer')->renderInIsolation($etm->getViewBuilder('node')->view(Node::load($facility->id()), 'full'));
+$ok(str_contains($html, 'Already booked'), 'facility page lists booked times');
+
+$parks = Node::create(['type' => 'gov_department', 'title' => 'Parks', 'status' => 1, 'moderation_state' => 'published']);
+$parks->save();
+Node::create(['type' => 'gov_event', 'title' => 'Tree planting', 'status' => 1, 'moderation_state' => 'published', 'field_event_start' => $day . 'T10:00:00', 'field_event_department' => $parks->id()])->save();
+Node::create(['type' => 'gov_event', 'title' => 'Budget hearing', 'status' => 1, 'moderation_state' => 'published', 'field_event_start' => $day . 'T18:00:00'])->save();
+$res = \Drupal::service('http_kernel')->handle(Request::create('/events', 'GET', ['department' => $parks->id()]));
+$ok(str_contains((string) $res->getContent(), 'Tree planting') && !str_contains((string) $res->getContent(), 'Budget hearing'), 'department calendar');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/events/calendar.ics', 'GET', ['department' => $parks->id()]));
+$ok(str_contains((string) $res->getContent(), 'Tree planting') && !str_contains((string) $res->getContent(), 'Budget hearing'), 'department calendar file');
+
+$story = Node::create(['type' => 'gov_album', 'title' => 'My SOIC years', 'status' => 1, 'moderation_state' => 'published', 'field_album_kind' => 'oral_history']);
+$story->save();
+$ok(!Node::load($story->id())->isPublished(), 'stories need consent');
+$story = Node::load($story->id());
+$story->set('field_album_consent', 1)->setPublished()->set('moderation_state', 'published')->save();
+$ok(Node::load($story->id())->isPublished(), 'story published with consent');
+
+Node::create(['type' => 'gov_stat', 'title' => 'residents', 'status' => 1, 'moderation_state' => 'published', 'field_stat_value' => '18,400'])->save();
+$ok(str_contains((string) \Drupal::service('renderer')->renderInIsolation(gov_stats_build()), '18,400'), 'figures band');
+$svc = Node::create(['type' => 'gov_service', 'title' => 'Pay a water bill', 'status' => 1, 'moderation_state' => 'published', 'field_service_icon' => 'pay']);
+$svc->save();
+$ql = (string) \Drupal::service('renderer')->renderInIsolation(gov_departments_quick_links_build());
+$ok(str_contains($ql, 'Pay a water bill') && str_contains($ql, '<svg'), 'quick links with icons');
+$ok((bool) \Drupal\block\Entity\Block::load($theme . '_gov_quick_links') && (bool) \Drupal\block\Entity\Block::load($theme . '_gov_stats'), 'quick links and figures blocks placed');
+
+Node::create(['type' => 'page', 'title' => 'Broken image page', 'status' => 1, 'moderation_state' => 'published', 'field_gov_body' => ['value' => '<img src="a.jpg">', 'format' => 'basic_html']])->save();
+$sum = gov_accessibility_scan_all();
+$ok($sum['scanned'] > 5 && $sum['with_issues'] >= 1, 'whole-site accessibility scan');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/llms.txt'));
+$ok($res->getStatusCode() === 200 && str_contains((string) $res->getContent(), 'Pay a water bill'), 'llms.txt lists services');
+
+// Demo file: the same file as WordPress.
+[$demo, $errors] = \Drupal\gov_core\Demo::parse((string) file_get_contents(\Drupal::service('extension.list.module')->getPath('gov_core') . '/demo/riverton.json'));
+$ok($errors === [], 'demo file is valid');
+$result = \Drupal\gov_core\DemoImport::run($demo);
+$ok($result['skipped'] === [] && \Drupal::config('system.site')->get('name') === 'City of Riverton', 'demo content created: ' . implode('; ', $result['skipped']));
+$market = Node::load($result['ids']['winter-farmers-market']);
+$ok($market && (int) $market->get('field_event_department')->target_id === $result['ids']['parks-recreation'], 'demo references resolved');
+$ok($market && $market->get('path')->alias === '/events/winter-farmers-market', 'demo addresses match WordPress');
+$page = Node::load($result['ids']['report-a-concern']);
+$ok($page && (int) $page->get('field_page_form')->target_id === $result['ids']['report-a-concern-form'], 'page shows its form');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/report-a-concern'));
+$ok($res->getStatusCode() === 200 && str_contains((string) $res->getContent(), 'Type of problem'), 'form shown on the page');
+$again = \Drupal\gov_core\DemoImport::run($demo);
+$ok($again['ids'] === $result['ids'], 'demo runs again without duplicates');
+$ok(\Drupal\gov_core\DemoImport::remove() === count($result['ids']), 'demo content removed');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

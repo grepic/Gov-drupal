@@ -5,8 +5,10 @@ recipes:
 - gov_base
 install:
 - gov_analytics
+- gov_business
 - gov_events
 - gov_forms
+- gov_gallery
 - gov_maps
 - gov_news
 - gov_search

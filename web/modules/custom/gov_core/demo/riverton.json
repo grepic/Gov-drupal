@@ -1,0 +1,303 @@
+{
+  "site": {
+    "name": "City of Riverton",
+    "tagline": "Services, news and events for residents and visitors",
+    "description": "Official website of the City of Riverton, a fictional river town used to show this template."
+  },
+  "features": [
+    "gov-news",
+    "gov-events",
+    "gov-departments",
+    "gov-directory",
+    "gov-documents",
+    "gov-meetings",
+    "gov-alerts",
+    "gov-forms",
+    "gov-workflow",
+    "gov-maps",
+    "gov-search",
+    "gov-seo",
+    "gov-redirects",
+    "gov-newsletter",
+    "gov-facilities",
+    "gov-programs",
+    "gov-boards",
+    "gov-jobs",
+    "gov-bids",
+    "gov-faq",
+    "gov-gallery",
+    "gov-business",
+    "gov-stats",
+    "gov-social"
+  ],
+  "quick_links": [
+    {
+      "label": "Pay a bill",
+      "url": "/services/pay-a-utility-bill/",
+      "icon": "pay"
+    },
+    {
+      "label": "Report a concern",
+      "url": "/report-a-concern/",
+      "icon": "report"
+    },
+    {
+      "label": "Permits",
+      "url": "/services/apply-for-a-building-permit/",
+      "icon": "permit"
+    },
+    {
+      "label": "Trash & recycling",
+      "url": "/services/trash-and-recycling-schedule/",
+      "icon": "trash"
+    },
+    {
+      "label": "Agendas & minutes",
+      "url": "/meetings/",
+      "icon": "meeting"
+    },
+    {
+      "label": "Reserve a shelter",
+      "url": "/facilities/",
+      "icon": "parks"
+    },
+    {
+      "label": "Jobs",
+      "url": "/jobs/",
+      "icon": "jobs"
+    },
+    {
+      "label": "Check a request",
+      "url": "/request-status/",
+      "icon": "search"
+    }
+  ],
+  "items": [
+    {
+      "type": "gov_department",
+      "title": "Public Works",
+      "summary": "Streets, water, sewer and trash collection.",
+      "body": "<p>Public Works keeps Riverton's streets, water and sewer systems running.</p>",
+      "fields": {
+        "phone": "(555) 010-2100",
+        "email": "publicworks@example.gov",
+        "hours": "Mon–Fri 7:30 a.m. – 4:30 p.m."
+      }
+    },
+    {
+      "type": "gov_department",
+      "title": "Parks & Recreation",
+      "summary": "Parks, trails, sports leagues and community programs.",
+      "fields": {
+        "phone": "(555) 010-2200",
+        "email": "parks@example.gov"
+      }
+    },
+    {
+      "type": "gov_department",
+      "title": "City Clerk",
+      "summary": "Records, elections, council agendas and business licenses.",
+      "fields": {
+        "phone": "(555) 010-2000",
+        "email": "clerk@example.gov"
+      }
+    },
+    {
+      "type": "gov_service",
+      "title": "Pay a utility bill",
+      "summary": "Pay water and sewer bills online, by phone or in person.",
+      "fields": {
+        "department": "@public-works",
+        "online_url": "https://example.gov/pay",
+        "fee": "No fee for bank transfer",
+        "icon": "pay"
+      },
+      "terms": {
+        "gov_service_category": [
+          "Pay a bill"
+        ]
+      }
+    },
+    {
+      "type": "gov_service",
+      "title": "Apply for a building permit",
+      "summary": "Permits for new construction, additions, decks and fences.",
+      "fields": {
+        "department": "@city-clerk",
+        "fee": "From $75",
+        "processing_time": "10 working days",
+        "icon": "permit"
+      },
+      "terms": {
+        "gov_service_category": [
+          "Permits & licenses"
+        ]
+      }
+    },
+    {
+      "type": "gov_service",
+      "title": "Trash and recycling schedule",
+      "summary": "Find your pickup day and what goes in each cart.",
+      "fields": {
+        "department": "@public-works",
+        "icon": "trash"
+      },
+      "terms": {
+        "gov_service_category": [
+          "Trash & recycling"
+        ]
+      }
+    },
+    {
+      "type": "gov_news",
+      "title": "Main Street repaving starts Monday",
+      "summary": "Lanes between 1st and 5th Avenue close overnight for three weeks.",
+      "body": "<p>Work runs from 7 p.m. to 6 a.m. so shops stay open during the day.</p>",
+      "terms": {
+        "gov_news_category": [
+          "Public works"
+        ]
+      }
+    },
+    {
+      "type": "gov_news",
+      "title": "City adopts 2027 budget",
+      "summary": "The council approved a balanced budget with more money for parks and street lighting.",
+      "terms": {
+        "gov_news_category": [
+          "Council"
+        ]
+      }
+    },
+    {
+      "type": "gov_event",
+      "title": "Winter farmers market",
+      "summary": "Local produce, baked goods and crafts.",
+      "fields": {
+        "start": "today+3 09:00",
+        "end": "today+3 13:00",
+        "location": "Civic Center Hall",
+        "cost": "Free",
+        "department": "@parks-recreation"
+      }
+    },
+    {
+      "type": "gov_event",
+      "title": "City Council meeting",
+      "summary": "Regular meeting. Public comment opens at 6:30 p.m.",
+      "fields": {
+        "start": "today+6 18:30",
+        "location": "Council Chambers, City Hall",
+        "department": "@city-clerk"
+      }
+    },
+    {
+      "type": "gov_facility",
+      "title": "Riverfront Park Pavilion",
+      "summary": "Covered pavilion for up to 80 people with grills and restrooms.",
+      "fields": {
+        "address": "200 River Road, Riverton",
+        "capacity": "80",
+        "rates": "$40 per day for residents",
+        "amenities": "Grills\nRestrooms\nElectric outlets",
+        "accessibility": "Paved path from the parking lot.",
+        "form": "@reserve-a-facility",
+        "lat": "38.25",
+        "lng": "-85.75"
+      }
+    },
+    {
+      "type": "gov_form",
+      "title": "Report a concern",
+      "slug": "report-a-concern-form",
+      "body": "",
+      "fields": {
+        "spec": "select | Type of problem | required | Pothole, Streetlight out, Graffiti, Other\ntextarea | Where is it? | required\ntextarea | Details\nfile | Photo\nemail | Email | required",
+        "recipients": "clerk@example.gov",
+        "routing": "Pothole = publicworks@example.gov\nStreetlight out = publicworks@example.gov",
+        "track": true
+      }
+    },
+    {
+      "type": "gov_form",
+      "title": "Reserve a facility",
+      "body": "<p>Ask to book this facility. We confirm by email within two working days.</p>",
+      "fields": {
+        "spec": "text | Name | required\nemail | Email | required\ntel | Phone\ntext | Start | required\ntext | End\nnumber | Expected attendance",
+        "recipients": "parks@example.gov",
+        "creates": "gov_booking"
+      }
+    },
+    {
+      "type": "page",
+      "title": "Report a concern",
+      "body": "<p>Tell us about potholes, streetlights, graffiti and other problems. You get a reference number to follow the repair.</p>",
+      "slug": "report-a-concern",
+      "fields": {
+        "form": "@report-a-concern-form"
+      }
+    },
+    {
+      "type": "gov_business",
+      "title": "Riverbend Coffee",
+      "summary": "Coffee roaster and café on the square.",
+      "fields": {
+        "address": "12 Courthouse Square",
+        "phone": "(555) 010-3300",
+        "website": "https://example.com/riverbend"
+      },
+      "terms": {
+        "gov_business_category": [
+          "Food & drink"
+        ],
+        "gov_business_tag": [
+          "Locally owned",
+          "Women-owned"
+        ]
+      }
+    },
+    {
+      "type": "gov_album",
+      "title": "Riverton then and now",
+      "summary": "Photos of Main Street from 1920 to today.",
+      "fields": {
+        "kind": "photos",
+        "credit": "Riverton Historical Society"
+      },
+      "terms": {
+        "gov_collection": [
+          "Photos"
+        ]
+      }
+    },
+    {
+      "type": "gov_stat",
+      "title": "residents",
+      "fields": {
+        "value": "18,400",
+        "order": 1
+      }
+    },
+    {
+      "type": "gov_stat",
+      "title": "acres of parks",
+      "fields": {
+        "value": "420",
+        "order": 2
+      }
+    },
+    {
+      "type": "gov_stat",
+      "title": "miles of river trail",
+      "fields": {
+        "value": "9",
+        "order": 3
+      }
+    },
+    {
+      "type": "gov_faq",
+      "title": "When is my trash picked up?",
+      "body": "<p>Look up your street on the trash and recycling page.</p>"
+    }
+  ]
+}
