@@ -67,7 +67,7 @@ module, so a site switches on exactly what a project asks for.
 
 ### Recipes
 
-`gov_base`, `gov_full` (every feature on), `gov_company_website`, `gov_municipal_standard`, `gov_small_town`,
+`gov_base`, `gov_full` (every feature on), `gov_headless` (read-only JSON:API for the Next.js front end), `gov_company_website`, `gov_municipal_standard`, `gov_small_town`,
 `gov_tourism_destination`, `gov_economic_development`, `gov_large_city`.
 
 ## Quick start
