@@ -69,7 +69,27 @@ function gov_multilingual_place_switcher(): void {
 /**
  * Adds a second language when the site has only one, makes content translatable and places the switcher.
  */
+/**
+ * Makes sure the default language and the two system languages exist.
+ *
+ * A recipe installs Language in syncing mode, which skips creating them, and
+ * without them Drupal does not treat the site as multilingual: no language
+ * prefixes in URLs, so /de/… and /de/jsonapi/… return 404.
+ */
+function gov_multilingual_base_languages(): void {
+  $default = \Drupal::languageManager()->getDefaultLanguage()->getId();
+  if (!ConfigurableLanguage::load($default)) {
+    ConfigurableLanguage::createFromLangcode($default)->save();
+  }
+  foreach (['und' => ['Not specified', 2], 'zxx' => ['Not applicable', 3]] as $code => [$label, $weight]) {
+    if (!ConfigurableLanguage::load($code)) {
+      ConfigurableLanguage::create(['id' => $code, 'label' => $label, 'locked' => TRUE, 'weight' => $weight])->save();
+    }
+  }
+}
+
 function gov_multilingual_setup(): void {
+  gov_multilingual_base_languages();
   // Spanish is the second language most US tenders ask for; add others in
   // Configuration > Regional and language > Languages.
   if (count(\Drupal::languageManager()->getLanguages()) < 2 && !ConfigurableLanguage::load('es')) {
@@ -77,6 +97,8 @@ function gov_multilingual_setup(): void {
   }
   gov_multilingual_enable_translation();
   gov_multilingual_place_switcher();
+  // Language prefixes in URLs need a container built for a multilingual site.
+  \Drupal::service('kernel')->invalidateContainer();
 }
 
 /**

@@ -10,6 +10,8 @@ chmod -R u+w web/sites/default || true
 $DRUSH site:install minimal --db-url="$DB" -y --account-pass=admin --site-name="Gov Test"
 $DRUSH recipe ../recipes/gov_municipal_standard
 $DRUSH recipe ../recipes/gov_full
+# Languages: /es/… and /es/jsonapi/… need the language path processor.
+$DRUSH php:eval 'if (!\Drupal::getContainer()->has("path_processor_language")) { throw new \RuntimeException("Language prefixes are off: the site is not multilingual."); }'
 test "$($DRUSH cget system.theme default --format=string)" = "gov_base"
 $DRUSH php:script tests/smoke.php
 echo "All gov checks passed."
