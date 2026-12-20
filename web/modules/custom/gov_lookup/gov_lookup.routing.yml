@@ -1,0 +1,13 @@
+gov_lookup.page:
+  path: '/my-address'
+  defaults:
+    _controller: '\Drupal\gov_lookup\Controller\LookupController::page'
+    _title: "What's my trash day and district?"
+  requirements:
+    _permission: 'access content'
+gov_lookup.api:
+  path: '/api/gov/lookup'
+  defaults:
+    _controller: '\Drupal\gov_lookup\Controller\LookupController::api'
+  requirements:
+    _permission: 'access content'

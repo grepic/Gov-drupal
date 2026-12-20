@@ -292,13 +292,11 @@ $tb = \Drupal::service('plugin.manager.block')->createInstance('gov_translate', 
 $ok(isset($tb->build()['button']), 'translate button');
 
 // Round 3: attachments, tracked requests, bookings, department calendars, media, business, figures,
-// academics, quick links, accessibility report, llms.txt, pure helpers, demo files.
-foreach (['gov_album', 'gov_business', 'gov_stat', 'gov_degree', 'gov_course', 'gov_center', 'gov_booking', 'gov_sponsor', 'page'] as $bundle) {
+// quick links, accessibility report, llms.txt, pure helpers, demo files.
+foreach (['gov_album', 'gov_business', 'gov_stat', 'gov_booking', 'gov_sponsor', 'page'] as $bundle) {
   $ok((bool) $etm->getStorage('node_type')->load($bundle), "node type $bundle exists");
 }
-foreach (['field_person_expertise', 'field_person_publications', 'field_person_cv', 'field_school', 'field_subject'] as $f) {
-  $ok((bool) $etm->getStorage('field_config')->load('node.gov_person.' . $f), "faculty field $f on directory");
-}
+$ok(!$etm->getStorage('node_type')->load('gov_degree'), 'no university types in the city template');
 $ok((bool) $etm->getStorage('field_config')->load('node.gov_event.field_event_department'), 'department calendar field');
 $ok((bool) $etm->getStorage('field_config')->load('node.gov_facility.field_facility_tour_url'), 'virtual tour field');
 $ok((bool) $etm->getStorage('field_config')->load('node.page.field_page_form'), 'page form field');
@@ -390,6 +388,41 @@ $ok($sum['scanned'] > 5 && $sum['with_issues'] >= 1, 'whole-site accessibility s
 $res = \Drupal::service('http_kernel')->handle(Request::create('/llms.txt'));
 $ok($res->getStatusCode() === 200 && str_contains((string) $res->getContent(), 'Pay a water bill'), 'llms.txt lists services');
 
+// City modules: capital projects, engagement, road closures, volunteering, address lookup, performance figures.
+foreach (['gov_capital_project', 'gov_consultation', 'gov_closure', 'gov_opportunity', 'gov_zone'] as $bundle) {
+  $ok((bool) $etm->getStorage('node_type')->load($bundle), "node type $bundle exists");
+}
+foreach (['target', 'trend', 'period', 'goal'] as $f) {
+  $ok((bool) $etm->getStorage('field_config')->load('node.gov_stat.field_stat_' . $f), "performance field $f");
+}
+$ok(\Drupal\gov_lookup\Lookup::street('North Main Street') === 'n main st', 'street names normalized');
+$ok(\Drupal\gov_lookup\Lookup::address('7B Oak Drive Apt 3') === [7, 'oak dr'], 'address split');
+$rng = \Drupal\gov_lookup\Lookup::ranges("Main Street 100-499 even\nElm Avenue");
+$ok(\Drupal\gov_lookup\Lookup::matches(120, 'main st', $rng) && !\Drupal\gov_lookup\Lookup::matches(121, 'main st', $rng) && \Drupal\gov_lookup\Lookup::matches(5, 'elm ave', $rng), 'house number ranges');
+$zone = Node::create(['type' => 'gov_zone', 'title' => 'Zone Q', 'status' => 1, 'moderation_state' => 'published', 'field_zone_streets' => "Quarry Road 1-99 odd", 'field_zone_trash_day' => 'Friday', 'field_zone_district' => 'District 9']);
+$zone->save();
+$hit = gov_lookup('7 Quarry Rd');
+$ok(count($hit) === 1 && $hit[0]['answers']['trash_day']['value'] === 'Friday' && !isset($hit[0]['answers']['streets']), 'address lookup finds the zone');
+$ok(gov_lookup('8 Quarry Rd') === [], 'even house number not in an odd range');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/api/gov/lookup', 'GET', ['address' => '7 Quarry Road']));
+$data = json_decode((string) $res->getContent(), TRUE);
+$ok($res->getStatusCode() === 200 && ($data['results'][0]['answers']['district']['value'] ?? '') === 'District 9', 'lookup API');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/my-address', 'GET', ['address' => '7 Quarry Road']));
+$ok($res->getStatusCode() === 200 && str_contains((string) $res->getContent(), 'District 9'), 'lookup page');
+$ok(!$zone->access('view', new \Drupal\Core\Session\AnonymousUserSession()), 'zones are not public pages');
+$ymd = static fn(string $m): string => date('Y-m-d', strtotime($m));
+Node::create(['type' => 'gov_closure', 'title' => 'Quarry Rd closed', 'status' => 1, 'moderation_state' => 'published', 'field_closure_start' => $ymd('-2 days') . 'T07:00:00', 'field_closure_end' => $ymd('+5 days') . 'T18:00:00', 'field_closure_impact' => 'full'])->save();
+Node::create(['type' => 'gov_closure', 'title' => 'Old bridge closure', 'status' => 1, 'moderation_state' => 'published', 'field_closure_start' => $ymd('-20 days') . 'T07:00:00', 'field_closure_end' => $ymd('-10 days') . 'T18:00:00', 'field_closure_impact' => 'lane'])->save();
+$res = \Drupal::service('http_kernel')->handle(Request::create('/road-closures'));
+$ok(str_contains((string) $res->getContent(), 'Quarry Rd closed') && !str_contains((string) $res->getContent(), 'Old bridge closure'), 'road closures list only current closures');
+Node::create(['type' => 'gov_consultation', 'title' => 'Quarry plan comments', 'status' => 1, 'moderation_state' => 'published', 'field_consultation_closes' => $ymd('+30 days')])->save();
+Node::create(['type' => 'gov_consultation', 'title' => 'Closed survey', 'status' => 1, 'moderation_state' => 'published', 'field_consultation_closes' => $ymd('-3 days')])->save();
+$res = \Drupal::service('http_kernel')->handle(Request::create('/get-involved'));
+$ok(str_contains((string) $res->getContent(), 'Quarry plan comments') && !str_contains((string) $res->getContent(), 'Closed survey'), 'get involved lists open consultations');
+foreach (['/capital-projects', '/volunteer'] as $path) {
+  $ok(\Drupal::service('http_kernel')->handle(Request::create($path))->getStatusCode() === 200, "$path listing");
+}
+
 // Demo file: the same file as WordPress.
 [$demo, $errors] = \Drupal\gov_core\Demo::parse((string) file_get_contents(\Drupal::service('extension.list.module')->getPath('gov_core') . '/demo/riverton.json'));
 $ok($errors === [], 'demo file is valid');
@@ -408,6 +441,9 @@ $missing = \Drupal::classResolver(\Drupal\gov_core\Controller\PageLookupControll
 $ok($missing->getStatusCode() === 404, 'page lookup API answers 404 for unknown addresses');
 $qlApi = json_decode((string) \Drupal::classResolver(\Drupal\gov_departments\Controller\QuickLinksController::class)->links()->getContent(), TRUE);
 $ok(($qlApi['links'][1]['label'] ?? '') === 'Report a concern' && ($qlApi['links'][1]['url'] ?? '') === '/report-a-concern/', 'quick links API serves the demo file list');
+$ok(gov_lookup('120 Main Street')[0]['answers']['trash_day']['value'] === 'Tuesday', 'demo zones answer the lookup');
+$cip = Node::load($result['ids']['riverside-park-playground-renewal'] ?? 0);
+$ok($cip && $cip->get('field_capital_project_status')->value === 'construction' && $cip->get('field_project_type')->entity?->label() === 'Parks', 'demo capital project');
 $again = \Drupal\gov_core\DemoImport::run($demo);
 $ok($again['ids'] === $result['ids'], 'demo runs again without duplicates');
 $ok(\Drupal\gov_core\DemoImport::remove() === count($result['ids']), 'demo content removed');

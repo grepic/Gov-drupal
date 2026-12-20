@@ -1,0 +1,32 @@
+types:
+  gov_zone:
+    label: Lookup zone
+    label_plural: Address lookup zones
+    description: 'Streets and house-number ranges that share a trash day, district or polling place. Not shown as pages; answers appear at /my-address.'
+    fields:
+      streets:
+        type: textarea
+        label: Streets in this zone
+        required: true
+        help: 'One per line: a street name, optionally a number range and odd or even, e.g. "Main St 100-499 even" or "Elm Avenue".'
+      trash_day:
+        type: text
+        label: Trash pickup day
+      recycling:
+        type: text
+        label: Recycling
+      yard_waste:
+        type: text
+        label: Yard waste
+      district:
+        type: text
+        label: Council district
+      council_member:
+        type: text
+        label: Council member
+      polling_place:
+        type: text
+        label: Polling place
+      notes:
+        type: textarea
+        label: Notes

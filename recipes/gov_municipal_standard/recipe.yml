@@ -9,15 +9,19 @@ install:
 - gov_analytics
 - gov_bids
 - gov_boards
+- gov_capital_projects
+- gov_closures
 - gov_departments
 - gov_directory
 - gov_documents
+- gov_engagement
 - gov_events
 - gov_facilities
 - gov_faq
 - gov_forms
 - gov_gallery
 - gov_jobs
+- gov_lookup
 - gov_maps
 - gov_meetings
 - gov_news
@@ -28,4 +32,5 @@ install:
 - gov_slides
 - gov_social
 - gov_stats
+- gov_volunteer
 - gov_workflow

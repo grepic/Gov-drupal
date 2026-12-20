@@ -28,7 +28,12 @@
     "gov-gallery",
     "gov-business",
     "gov-stats",
-    "gov-social"
+    "gov-social",
+    "gov-capital-projects",
+    "gov-engagement",
+    "gov-closures",
+    "gov-volunteer",
+    "gov-lookup"
   ],
   "quick_links": [
     {
@@ -275,7 +280,9 @@
       "title": "residents",
       "fields": {
         "value": "18,400",
-        "order": 1
+        "order": 1,
+        "target": "",
+        "period": "2026 estimate"
       }
     },
     {
@@ -298,6 +305,123 @@
       "type": "gov_faq",
       "title": "When is my trash picked up?",
       "body": "<p>Look up your street on the trash and recycling page.</p>"
+    },
+    {
+      "type": "gov_capital_project",
+      "title": "Riverside Park playground renewal",
+      "summary": "New accessible playground and splash pad at Riverside Park.",
+      "body": "<p>The project replaces the 1998 playground with an inclusive play area, a splash pad and shaded seating.</p>",
+      "fields": {
+        "status": "construction",
+        "budget": "$1,850,000",
+        "funding": "Parks bond, state grant",
+        "start": "today-90",
+        "end": "today+160",
+        "percent": "45",
+        "location": "Riverside Park, 200 River Rd",
+        "contractor": "Example Builders LLC",
+        "updates": "Dec 2026: footings poured, equipment ordered.",
+        "lat": "39.101",
+        "lng": "-84.512"
+      },
+      "terms": {
+        "gov_project_type": [
+          "Parks"
+        ]
+      }
+    },
+    {
+      "type": "gov_capital_project",
+      "title": "Main Street repaving",
+      "summary": "Mill and overlay of Main Street from 1st to 9th Avenue.",
+      "body": "<p>Repaving, new curb ramps and crosswalk markings.</p>",
+      "fields": {
+        "status": "design",
+        "budget": "$2,400,000",
+        "funding": "Street levy",
+        "start": "today+100",
+        "end": "today+300",
+        "percent": "10",
+        "location": "Main St, 1st to 9th Ave"
+      },
+      "terms": {
+        "gov_project_type": [
+          "Streets & sidewalks"
+        ]
+      }
+    },
+    {
+      "type": "gov_consultation",
+      "slug": "downtown-plan-comments",
+      "title": "Downtown plan: share your comments",
+      "summary": "Tell us what you want downtown Riverton to look like in 2040.",
+      "body": "<p>Read the draft plan and comment online or at the open house.</p>",
+      "fields": {
+        "opens": "today-20",
+        "closes": "today+70",
+        "how": "Take the online survey, come to the open house on Jan 14 at 6 p.m. at City Hall, or email planning@example.gov.",
+        "survey": "https://example.com/survey"
+      }
+    },
+    {
+      "type": "gov_closure",
+      "title": "Elm Avenue closed for water main work",
+      "summary": "Elm Ave closed between 2nd and 4th St; local traffic only.",
+      "fields": {
+        "start": "today-5 07:00",
+        "end": "today+100 18:00",
+        "impact": "full",
+        "location": "Elm Ave, 2nd to 4th St",
+        "detour": "Use Oak Dr and 5th St.",
+        "lat": "39.103",
+        "lng": "-84.515"
+      }
+    },
+    {
+      "type": "gov_opportunity",
+      "title": "Riverside cleanup day",
+      "summary": "Help clear litter along the river trail.",
+      "body": "<p>Gloves, bags and water provided.</p>",
+      "fields": {
+        "when": "Saturday, 9 a.m. to noon",
+        "date": "today+40",
+        "location": "Riverside Park pavilion",
+        "needed": "40",
+        "ages": "12+ (under 16 with an adult)",
+        "skills": "None"
+      }
+    },
+    {
+      "type": "gov_zone",
+      "title": "Zone A (Tuesday)",
+      "fields": {
+        "streets": "Main Street 1-999 even\nElm Avenue\nOak Drive",
+        "trash_day": "Tuesday",
+        "recycling": "Every other Tuesday (A weeks)",
+        "yard_waste": "April to November, Tuesday",
+        "district": "District 1",
+        "council_member": "Council Member Jordan Lee",
+        "polling_place": "Riverton Library, 101 Main St"
+      }
+    },
+    {
+      "type": "gov_zone",
+      "title": "Zone B (Thursday)",
+      "fields": {
+        "streets": "Main Street 1-999 odd\nRiver Road\nPark Lane",
+        "trash_day": "Thursday",
+        "recycling": "Every other Thursday (B weeks)",
+        "yard_waste": "April to November, Thursday",
+        "district": "District 2",
+        "council_member": "Council Member Sam Ortiz",
+        "polling_place": "Community Center, 40 Park Ln"
+      }
+    },
+    {
+      "type": "page",
+      "slug": "my-address",
+      "title": "What's my trash day and district?",
+      "body": "<p>Type your street address to see your trash and recycling day, council district and polling place.</p><p>[gov_lookup]</p>"
     }
   ]
 }

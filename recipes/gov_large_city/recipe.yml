@@ -1,0 +1,40 @@
+name: Large city or county
+description: 'Large city or county: everything in standard plus capital projects,
+  engagement, road closures, volunteering, address lookup, donations, timeline, SSO.'
+type: Site
+recipes:
+- gov_base
+install:
+- gov_alerts
+- gov_analytics
+- gov_bids
+- gov_boards
+- gov_capital_projects
+- gov_closures
+- gov_departments
+- gov_directory
+- gov_documents
+- gov_donations
+- gov_engagement
+- gov_events
+- gov_facilities
+- gov_faq
+- gov_forms
+- gov_gallery
+- gov_jobs
+- gov_lookup
+- gov_maps
+- gov_meetings
+- gov_multilingual
+- gov_news
+- gov_newsletter
+- gov_portal
+- gov_programs
+- gov_search
+- gov_slides
+- gov_social
+- gov_sso
+- gov_stats
+- gov_timeline
+- gov_volunteer
+- gov_workflow

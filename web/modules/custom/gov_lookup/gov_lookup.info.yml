@@ -1,0 +1,8 @@
+name: Gov Address Lookup
+type: module
+description: 'What applies to my address: trash and recycling day, council district and member, polling place and anything else set per zone. Zones list streets and house-number ranges. Page /my-address and JSON at /api/gov/lookup?address=.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Engagement

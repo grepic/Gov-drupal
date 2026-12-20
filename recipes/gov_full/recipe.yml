@@ -5,23 +5,26 @@ type: Site
 recipes:
 - gov_base
 install:
-- gov_academics
 - gov_alerts
 - gov_analytics
 - gov_bids
 - gov_boards
 - gov_business
+- gov_capital_projects
+- gov_closures
 - gov_departments
 - gov_directory
 - gov_documents
 - gov_donations
 - gov_econdev
+- gov_engagement
 - gov_events
 - gov_facilities
 - gov_faq
 - gov_forms
 - gov_gallery
 - gov_jobs
+- gov_lookup
 - gov_maps
 - gov_meetings
 - gov_multilingual
@@ -39,4 +42,5 @@ install:
 - gov_testimonials
 - gov_timeline
 - gov_tourism
+- gov_volunteer
 - gov_workflow

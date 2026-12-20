@@ -1,0 +1,8 @@
+name: Gov Road Closures
+type: module
+description: 'Road, lane and sidewalk closures with start and end, impact, location, detour, related project and a map pin; /road-closures lists only closures that have not ended.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Services

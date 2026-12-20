@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Updates for gov_stats.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Adds target, trend, period and strategic goal for the performance dashboard.
+ */
+function gov_stats_update_11001(): void {
+  \Drupal::service('gov_core.model')->install('gov_stats');
+}

@@ -1,0 +1,39 @@
+types:
+  gov_opportunity:
+    label: Volunteer opportunity
+    label_plural: Volunteer
+    description: 'A one-time or ongoing way to volunteer with the city.'
+    path: volunteer
+    sort:
+      field: date
+      order: ASC
+    fields:
+      when:
+        type: text
+        label: When
+      date:
+        type: date
+        label: Date (for one-time events)
+      location:
+        type: text
+        label: Where
+      needed:
+        type: number
+        label: Volunteers needed
+      ages:
+        type: text
+        label: Ages
+      skills:
+        type: textarea
+        label: Skills or requirements
+      signup_url:
+        type: url
+        label: Sign up
+      department:
+        type: post
+        label: Department
+        bundle: gov_department
+      form:
+        type: post
+        label: Sign-up form
+        bundle: gov_form

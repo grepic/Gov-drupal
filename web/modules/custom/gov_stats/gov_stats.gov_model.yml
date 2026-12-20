@@ -18,3 +18,20 @@ types:
       order:
         type: number
         label: Order
+      target:
+        type: text
+        label: Target
+        help: 'Performance goal, e.g. "90%" or "under 5 minutes". Shown next to the number on the performance dashboard.'
+      trend:
+        type: select
+        label: Trend
+        options:
+          improving: Improving
+          steady: Steady
+          declining: Declining
+      period:
+        type: text
+        label: Period
+      goal:
+        type: text
+        label: Strategic goal

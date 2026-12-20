@@ -1,0 +1,35 @@
+types:
+  gov_consultation:
+    label: Consultation
+    label_plural: Get involved
+    description: 'A plan, policy or project open for public comment.'
+    path: get-involved
+    sort:
+      field: closes
+      order: ASC
+    upcoming: closes
+    fields:
+      opens:
+        type: date
+        label: Opens
+      closes:
+        type: date
+        label: Closes
+        required: true
+      how:
+        type: textarea
+        label: How to take part
+      survey:
+        type: url
+        label: Survey
+      meeting:
+        type: post
+        label: Public hearing
+        bundle: gov_meeting
+      results:
+        type: textarea
+        label: What we heard
+      form:
+        type: post
+        label: Comment form
+        bundle: gov_form

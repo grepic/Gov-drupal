@@ -1,0 +1,69 @@
+types:
+  gov_capital_project:
+    label: Capital project
+    label_plural: Capital projects
+    description: 'A capital improvement project residents can follow: streets, parks, water, buildings.'
+    path: capital-projects
+    sort:
+      field: start
+      order: DESC
+    vocabularies:
+    - gov_project_type
+    fields:
+      status:
+        type: select
+        label: Status
+        required: true
+        options:
+          planned: Planned
+          design: In design
+          bidding: Out for bid
+          construction: Under construction
+          complete: Complete
+          on_hold: On hold
+      budget:
+        type: text
+        label: Budget
+      funding:
+        type: text
+        label: Funding sources
+      start:
+        type: date
+        label: Start
+      end:
+        type: date
+        label: Expected completion
+      percent:
+        type: number
+        label: Percent complete
+      location:
+        type: text
+        label: Location
+      contractor:
+        type: text
+        label: Contractor
+      updates:
+        type: textarea
+        label: Latest updates
+      department:
+        type: post
+        label: Department
+        bundle: gov_department
+      contact:
+        type: email
+        label: Project contact
+      lat:
+        type: number
+        label: Latitude
+      lng:
+        type: number
+        label: Longitude
+vocabularies:
+  gov_project_type:
+    label: Project types
+    terms:
+    - Streets & sidewalks
+    - Parks
+    - Water & sewer
+    - Buildings
+    - Stormwater

@@ -1,9 +1,0 @@
-name: Gov Academics
-type: module
-description: 'For universities, colleges and law schools: degrees and programs with Apply, Request information and Visit links, a course catalog, centers and clinics, colleges and subject areas, and faculty profile fields (expertise, education, publications, office hours, CV) on the Directory.'
-package: Gov Site
-core_version_requirement: ^11
-dependencies:
-- gov_core:gov_core
-- gov_directory:gov_directory
-gov_group: Sector

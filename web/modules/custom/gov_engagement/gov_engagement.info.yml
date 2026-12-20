@@ -1,0 +1,8 @@
+name: Gov Get Involved
+type: module
+description: 'Public engagement: open comment periods and consultations with opening and closing dates, how to take part, survey link, public hearing, comment form and what we heard; /get-involved lists those still open.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Engagement

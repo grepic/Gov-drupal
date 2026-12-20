@@ -1,0 +1,45 @@
+types:
+  gov_closure:
+    label: Road closure
+    label_plural: Road closures
+    description: 'A road, lane or sidewalk closure with its detour.'
+    path: road-closures
+    sort:
+      field: start
+      order: ASC
+    upcoming: end
+    fields:
+      start:
+        type: datetime
+        label: Starts
+        required: true
+      end:
+        type: datetime
+        label: Ends
+        required: true
+        help: Best estimate; the listing hides the closure once this has passed.
+      impact:
+        type: select
+        label: Impact
+        required: true
+        options:
+          full: Road closed
+          lane: Lane closure
+          sidewalk: Sidewalk closed
+          delay: Expect delays
+      location:
+        type: text
+        label: Where
+      detour:
+        type: textarea
+        label: Detour
+      project:
+        type: post
+        label: Project
+        bundle: gov_capital_project
+      lat:
+        type: number
+        label: Latitude
+      lng:
+        type: number
+        label: Longitude

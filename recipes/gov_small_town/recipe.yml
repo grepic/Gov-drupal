@@ -7,11 +7,13 @@ install:
 - gov_alerts
 - gov_boards
 - gov_business
+- gov_closures
 - gov_departments
 - gov_documents
 - gov_events
 - gov_facilities
 - gov_forms
+- gov_lookup
 - gov_meetings
 - gov_news
 - gov_search

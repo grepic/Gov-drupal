@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * @file
+ * Address lookup: which zone a street address is in, and what applies there.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Session\AccountInterface;
+use Drupal\gov_lookup\Lookup;
+use Drupal\node\NodeInterface;
+
+/**
+ * Answer fields residents see, keyed by model key.
+ *
+ * @return array<string,string>
+ */
+function gov_lookup_fields(): array {
+  $out = [];
+  $defs = \Drupal::service('entity_field.manager')->getFieldDefinitions('node', 'gov_zone');
+  foreach (['trash_day', 'recycling', 'yard_waste', 'district', 'council_member', 'polling_place', 'notes'] as $key) {
+    if (isset($defs['field_zone_' . $key])) {
+      $out[$key] = (string) $defs['field_zone_' . $key]->getLabel();
+    }
+  }
+  return $out;
+}
+
+/**
+ * Zones an address is in, with their answers.
+ *
+ * @return array<int,array{zone:string,answers:array<string,array{label:string,value:string}>}>
+ */
+function gov_lookup(string $address): array {
+  $parsed = Lookup::address($address);
+  if (!$parsed) {
+    return [];
+  }
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()->accessCheck(FALSE)->condition('type', 'gov_zone')->condition('status', 1)->sort('title')->range(0, 500)->execute();
+  $fields = gov_lookup_fields();
+  $out = [];
+  foreach ($storage->loadMultiple($ids) as $zone) {
+    if (!Lookup::matches($parsed[0], $parsed[1], Lookup::ranges((string) $zone->get('field_zone_streets')->value))) {
+      continue;
+    }
+    $answers = [];
+    foreach ($fields as $key => $label) {
+      $value = (string) $zone->get('field_zone_' . $key)->value;
+      if ($value !== '') {
+        $answers[$key] = ['label' => $label, 'value' => $value];
+      }
+    }
+    $out[] = ['zone' => (string) $zone->label(), 'answers' => $answers];
+  }
+  return $out;
+}
+
+/**
+ * Implements hook_node_access().
+ *
+ * Zones are data for the lookup, not pages: only editors open them.
+ */
+function gov_lookup_node_access(NodeInterface $node, string $op, AccountInterface $account): AccessResult {
+  if ($node->bundle() !== 'gov_zone' || $op !== 'view') {
+    return AccessResult::neutral();
+  }
+  return AccessResult::forbiddenIf(!$account->hasPermission('edit any gov_zone content') && !$account->hasPermission('bypass node access'))->cachePerPermissions();
+}

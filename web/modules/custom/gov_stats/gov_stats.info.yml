@@ -1,6 +1,6 @@
 name: Gov Facts & Figures
 type: module
-description: '"By the numbers" figures (population, students, acres of parks, graduates employed) shown as a band on the home page.'
+description: '"By the numbers" figures (population, acres of parks, response times) on the home page, with target, trend, period and strategic goal for a performance dashboard.'
 package: Gov Site
 core_version_requirement: ^11
 dependencies:

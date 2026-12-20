@@ -1,7 +1,7 @@
 # gov-drupal
 
 Modular Drupal 11 starter for public-sector websites (cities, counties, public
-authorities, tourism boards, university units). Every feature is its own
+authorities, tourism boards). Universities have their own template: University-drupal. Every feature is its own
 module, so a site switches on exactly what a project asks for.
 
 *Česky níže.*
@@ -57,14 +57,18 @@ module, so a site switches on exactly what a project asks for.
 | gov_pricing | Price list and plans, recommended plan |
 | gov_gallery | Photo albums, video, audio, oral histories and stories with transcripts, in collections; stories need the person's consent before they are published |
 | gov_business | Business and tenant directory: categories, ownership tags, suite, hours, contacts, map point |
-| gov_stats | "By the numbers" figures band on the home page |
-| gov_academics | Universities and law schools: degrees and programs (Apply, Request information, Visit), course catalog, centers and clinics, colleges and subjects, faculty profile fields on the Directory |
+| gov_stats | "By the numbers" figures band on the home page, plus target, trend, period and strategic goal for a performance dashboard |
+| gov_capital_projects | Capital improvement projects: status, budget, funding, dates, percent complete, contractor, updates, map pin; `/capital-projects` |
+| gov_engagement | Get involved: open comment periods with dates, how to take part, survey, hearing, comment form, what we heard; `/get-involved` shows open ones |
+| gov_closures | Road, lane and sidewalk closures with detour and map pin; `/road-closures` shows current ones |
+| gov_volunteer | Volunteer opportunities: when, where, how many, ages, skills, sign-up; `/volunteer` |
+| gov_lookup | "What's my trash day and district?" by street address: `/my-address`, `/api/gov/lookup?address=` |
 | gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
 
 ### Recipes
 
 `gov_base`, `gov_full` (every feature on), `gov_company_website`, `gov_municipal_standard`, `gov_small_town`,
-`gov_tourism_destination`, `gov_economic_development`, `gov_university_unit`.
+`gov_tourism_destination`, `gov_economic_development`, `gov_large_city`.
 
 ## Quick start
 
