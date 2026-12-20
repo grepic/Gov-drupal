@@ -5,3 +5,10 @@ gov_core.features:
     _title: 'Gov Site features'
   requirements:
     _permission: 'administer modules'
+gov_core.page_lookup:
+  path: '/api/gov/page'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\gov_core\Controller\PageLookupController::lookup'
+  requirements:
+    _permission: 'access content'

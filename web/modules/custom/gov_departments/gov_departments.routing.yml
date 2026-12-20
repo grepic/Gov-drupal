@@ -1,0 +1,7 @@
+gov_departments.quick_links:
+  path: '/api/gov/quick-links'
+  methods: [GET]
+  defaults:
+    _controller: '\Drupal\gov_departments\Controller\QuickLinksController::links'
+  requirements:
+    _permission: 'access content'
