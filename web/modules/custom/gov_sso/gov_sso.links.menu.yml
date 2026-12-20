@@ -1,0 +1,5 @@
+gov_sso.settings:
+  title: 'Single sign-on'
+  description: 'Identity provider, allowed domains and role mapping.'
+  route_name: gov_sso.settings
+  parent: gov_core.features

@@ -21,3 +21,4 @@ install:
 - gov_forms
 - gov_analytics
 - gov_portal
+- gov_newsletter

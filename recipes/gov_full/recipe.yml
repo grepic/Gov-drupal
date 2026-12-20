@@ -1,0 +1,31 @@
+name: Everything
+description: Every feature asked for in past and current tenders. Switch off what
+  a project does not need.
+type: Site
+recipes:
+- gov_base
+install:
+- gov_alerts
+- gov_analytics
+- gov_bids
+- gov_departments
+- gov_directory
+- gov_documents
+- gov_econdev
+- gov_events
+- gov_faq
+- gov_forms
+- gov_jobs
+- gov_maps
+- gov_meetings
+- gov_multilingual
+- gov_news
+- gov_newsletter
+- gov_portal
+- gov_portfolio
+- gov_pricing
+- gov_search
+- gov_sso
+- gov_testimonials
+- gov_tourism
+- gov_workflow

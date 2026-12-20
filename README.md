@@ -42,11 +42,17 @@ module, so a site switches on exactly what a project asks for.
 | gov_econdev | Available properties and incentives |
 | gov_forms | Online forms defined one field per line (same syntax as gov-wordpress), error messages, spam traps, stored submissions, email |
 | gov_analytics | GA4 with Consent Mode v2 and a consent banner; settings at `/admin/config/gov/analytics` |
+| gov_newsletter | Email updates with topics, double opt-in, one-click unsubscribe, CSV export, webhook to GovDelivery/Mailchimp |
+| gov_multilingual | Core Language and Content Translation for every gov type (Spanish added), shared dates and numbers, language switcher |
+| gov_sso | Staff sign-in with OpenID Connect (Entra ID, Okta, Google, Keycloak): PKCE, allowed domains, group-to-role mapping |
+| gov_portfolio | Company sites: projects and case studies |
+| gov_testimonials | Client quotes; cannot be published without the person's consent |
+| gov_pricing | Price list and plans, recommended plan |
 | gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
 
 ### Recipes
 
-`gov_base`, `gov_municipal_standard`, `gov_small_town`,
+`gov_base`, `gov_full` (every feature on), `gov_company_website`, `gov_municipal_standard`, `gov_small_town`,
 `gov_tourism_destination`, `gov_economic_development`, `gov_university_unit`.
 
 ## Quick start
@@ -69,9 +75,9 @@ vendor/bin/drush gov:profile gov_small_town --dry-run
 ## Tests
 
 `tests/run.sh` installs a throwaway SQLite site, applies the municipal recipe,
-switches on the remaining features and runs `tests/smoke.php` (content model,
+then the full recipe and runs `tests/smoke.php` (content model,
 config schema, listings, iCal, alerts, bids, accessibility check, redirects,
-search, JSON-LD, workflow, forms, analytics, members-only access, uninstall guard). CI runs it on PHP 8.3 and 8.4.
+search, JSON-LD, workflow, forms, analytics, members-only access, newsletter, translations, SSO, company features, uninstall guard). CI runs it on PHP 8.3 and 8.4.
 
 ---
 

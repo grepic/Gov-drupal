@@ -1,0 +1,9 @@
+name: Gov Portfolio
+type: module
+description: 'Projects and case studies for company and agency sites: client, sector,
+  year, results and a link.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Business

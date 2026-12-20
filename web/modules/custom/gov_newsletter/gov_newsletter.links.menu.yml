@@ -1,0 +1,5 @@
+gov_newsletter.admin:
+  title: 'Email updates'
+  description: 'Topics, subscribers and CSV export.'
+  route_name: gov_newsletter.admin
+  parent: gov_core.features

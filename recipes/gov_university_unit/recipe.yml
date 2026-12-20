@@ -16,3 +16,5 @@ install:
 - gov_analytics
 - gov_forms
 - gov_portal
+- gov_sso
+- gov_newsletter

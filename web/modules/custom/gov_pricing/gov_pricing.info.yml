@@ -1,0 +1,9 @@
+name: Gov Pricing
+type: module
+description: 'Price lists and plans: price, period, what is included, a call to action
+  and a recommended plan. Also suits fee schedules.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Business

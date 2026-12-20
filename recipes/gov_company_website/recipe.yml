@@ -1,0 +1,22 @@
+name: Company website
+description: Services, team, careers, projects, testimonials, price list, contact
+  forms, newsletter and several languages.
+type: Site
+recipes:
+- gov_base
+install:
+- gov_news
+- gov_events
+- gov_departments
+- gov_directory
+- gov_jobs
+- gov_faq
+- gov_forms
+- gov_maps
+- gov_search
+- gov_analytics
+- gov_newsletter
+- gov_multilingual
+- gov_portfolio
+- gov_testimonials
+- gov_pricing

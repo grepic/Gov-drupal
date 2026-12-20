@@ -163,6 +163,59 @@ $visible = \Drupal::entityQuery('node')->accessCheck(TRUE)->condition('type', 'g
 $switcher->switchBack();
 $ok(!in_array($secret->id(), $visible, TRUE) && !in_array((string) $secret->id(), $visible, TRUE), 'members-only left out of anonymous queries');
 
+
+// Company features.
+foreach (['gov_project', 'gov_testimonial', 'gov_plan'] as $bundle) {
+  $ok((bool) $etm->getStorage('node_type')->load($bundle), "company type $bundle");
+}
+$ok((bool) \Drupal\views\Views::getView('gov_project'), 'projects listing');
+$quote = Node::create(['type' => 'gov_testimonial', 'title' => 'Quote', 'status' => 1, 'moderation_state' => 'published', 'field_testimonial_person' => 'Ana']);
+$quote->save();
+$ok(!Node::load($quote->id())->isPublished(), 'testimonial without consent stays unpublished');
+$quote2 = Node::create(['type' => 'gov_testimonial', 'title' => 'Quote 2', 'status' => 1, 'moderation_state' => 'published', 'field_testimonial_person' => 'Ben', 'field_testimonial_consent' => 1]);
+$quote2->save();
+$ok(Node::load($quote2->id())->isPublished(), 'testimonial with consent can be published');
+
+// Newsletter: double opt-in with signed links.
+\Drupal::state()->set('system.test_mail_collector', []);
+$nl = \Drupal::service('gov_newsletter.manager');
+$ok($nl->subscribe('x', ['news']) === 'email' && $nl->subscribe('a@b.gov', ['nope']) === 'lists', 'newsletter validation');
+$ok($nl->subscribe('Ana@City.gov', ['news', 'events']) === '' && $nl->find('ana@city.gov')['status'] === 'pending', 'newsletter pending until confirmed');
+$mails = \Drupal::state()->get('system.test_mail_collector', []);
+$ok(count($mails) === 1 && str_contains(implode("\n", (array) $mails[0]['body']), '/newsletter/confirm'), 'confirm email sent');
+$ok($nl->verify('confirm', 'ana@city.gov', \Drupal\gov_newsletter\Newsletter::token('confirm', 'ana@city.gov', 'wrong')) === FALSE, 'forged link rejected');
+preg_match('/t=([a-f0-9]+)/', $nl->link('confirm', 'ana@city.gov'), $m);
+$ctl = \Drupal::classResolver(\Drupal\gov_newsletter\Controller\NewsletterController::class);
+$ctl->link('confirm', Request::create('/newsletter/confirm', 'GET', ['e' => 'ana@city.gov', 't' => $m[1]]));
+$ok($nl->find('ana@city.gov')['status'] === 'confirmed', 'confirm link works');
+try {
+  $ctl->link('unsubscribe', Request::create('/newsletter/unsubscribe', 'GET', ['e' => 'ana@city.gov', 't' => 'bad']));
+  $rejected = FALSE;
+}
+catch (\Symfony\Component\HttpKernel\Exception\BadRequestHttpException) {
+  $rejected = TRUE;
+}
+$ok($rejected && $nl->find('ana@city.gov')['status'] === 'confirmed', 'bad unsubscribe link rejected');
+
+// Multilingual.
+$ok((bool) \Drupal\language\Entity\ConfigurableLanguage::load('es'), 'Spanish added');
+$ok(\Drupal::service('content_translation.manager')->isEnabled('node', 'gov_event'), 'events translatable');
+$ok(\Drupal\field\Entity\FieldConfig::loadByName('node', 'gov_event', 'field_event_location')->isTranslatable() && !\Drupal\field\Entity\FieldConfig::loadByName('node', 'gov_event', 'field_event_start')->isTranslatable(), 'text translated, dates shared');
+
+// SSO: button only once configured; claims checks.
+$fs = new \Drupal\Core\Form\FormState();
+$login = \Drupal::formBuilder()->buildForm('Drupal\user\Form\UserLoginForm', $fs);
+$ok(!isset($login['gov_sso']), 'no SSO button until configured');
+\Drupal::configFactory()->getEditable('gov_sso.settings')->set('issuer', 'https://idp.test')->set('client_id', 'c')->set('client_secret', 's')->save();
+$fs = new \Drupal\Core\Form\FormState();
+$login = \Drupal::formBuilder()->buildForm('Drupal\user\Form\UserLoginForm', $fs);
+$ok(isset($login['gov_sso']), 'SSO button on login form');
+$now = time();
+$ok(\Drupal\gov_sso\Oidc::check_claims(['iss' => 'https://idp.test', 'aud' => 'c', 'exp' => $now + 60, 'nonce' => 'n', 'sub' => '1'], 'https://idp.test/', 'c', 'n', $now) === [], 'valid claims accepted');
+$ok(in_array('nonce', \Drupal\gov_sso\Oidc::check_claims(['iss' => 'https://idp.test', 'aud' => 'c', 'exp' => $now + 60, 'nonce' => 'x', 'sub' => '1'], 'https://idp.test', 'c', 'n', $now), TRUE), 'nonce mismatch rejected');
+$res = \Drupal::service('http_kernel')->handle(Request::create('/sso/callback', 'GET', ['state' => 'forged', 'code' => 'x']));
+$ok($res->getStatusCode() === 302 && str_contains((string) $res->headers->get('Location'), '/user/login'), 'forged SSO callback refused');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

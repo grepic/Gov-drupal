@@ -1,0 +1,35 @@
+types:
+  gov_project:
+    label: Project
+    label_plural: Projects
+    description: A project or case study.
+    path: projects
+    sort:
+      field: year
+      order: DESC
+    vocabularies:
+    - gov_sector
+    fields:
+      client:
+        type: text
+        label: Client
+      year:
+        type: number
+        label: Year
+      results:
+        type: textarea
+        label: Results
+        help: One measurable result per line.
+      url:
+        type: url
+        label: Live site or more information
+vocabularies:
+  gov_sector:
+    label: Sectors
+    terms:
+    - Public sector
+    - Healthcare
+    - Education
+    - Hospitality
+    - Retail
+    - Industry

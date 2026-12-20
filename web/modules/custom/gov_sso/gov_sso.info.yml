@@ -1,0 +1,9 @@
+name: Gov SSO
+type: module
+description: 'Staff sign-in with the organization identity provider (OpenID Connect: Entra ID, Okta, Google Workspace, Keycloak), with PKCE, an allowed-domain list and group-to-role mapping. Password sign-in stays as a fallback.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Platform
+configure: gov_sso.settings

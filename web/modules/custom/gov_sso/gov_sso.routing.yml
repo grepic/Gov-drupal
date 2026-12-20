@@ -1,0 +1,23 @@
+gov_sso.settings:
+  path: '/admin/config/gov/sso'
+  defaults:
+    _form: '\Drupal\gov_sso\Form\SettingsForm'
+    _title: 'Single sign-on'
+  requirements:
+    _permission: 'administer site configuration'
+gov_sso.login:
+  path: '/sso/login'
+  defaults:
+    _controller: '\Drupal\gov_sso\Controller\SsoController::login'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE
+gov_sso.callback:
+  path: '/sso/callback'
+  defaults:
+    _controller: '\Drupal\gov_sso\Controller\SsoController::callback'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+  options:
+    no_cache: TRUE

@@ -1,0 +1,27 @@
+types:
+  gov_plan:
+    label: Plan or fee
+    label_plural: Price list
+    description: A plan, package or fee.
+    path: pricing
+    sort:
+      field: title
+      order: ASC
+    fields:
+      price:
+        type: text
+        label: Price
+        required: true
+      period:
+        type: text
+        label: Per
+      includes:
+        type: textarea
+        label: What is included
+        help: One item per line.
+      cta_url:
+        type: url
+        label: Button link
+      recommended:
+        type: checkbox
+        label: Mark as recommended

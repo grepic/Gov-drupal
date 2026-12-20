@@ -1,0 +1,10 @@
+name: Gov Multilingual
+type: module
+description: 'Translated content for every gov content type with core Language and Content Translation: Spanish added by default, hreflang links, a language switcher in the header.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- drupal:language
+- drupal:content_translation
+gov_group: Platform

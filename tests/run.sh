@@ -9,7 +9,7 @@ find web -name ".ht.sqlite*" -delete; rm -f web/sites/default/settings.php
 chmod -R u+w web/sites/default || true
 $DRUSH site:install minimal --db-url="$DB" -y --account-pass=admin --site-name="Gov Test"
 $DRUSH recipe ../recipes/gov_municipal_standard
-$DRUSH en -y gov_tourism gov_econdev
+$DRUSH recipe ../recipes/gov_full
 test "$($DRUSH cget system.theme default --format=string)" = "gov_base"
 $DRUSH php:script tests/smoke.php
 echo "All gov checks passed."
