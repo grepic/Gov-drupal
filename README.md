@@ -23,7 +23,9 @@ module, so a site switches on exactly what a project asks for.
 |---|---|
 | gov_accessibility (required) | Content check on save (alt text, headings, link text, tables), whole-site report `/admin/reports/gov-accessibility` with a weekly rescan, visible focus styles |
 | gov_security (required) | Security headers, no generator tag |
-| gov_seo | Meta and Open Graph tags, JSON-LD (Article, Event, FAQ, GovernmentService…) |
+| gov_seo | Meta and Open Graph tags, JSON-LD (Article, Event, FAQ, GovernmentService…); automatic titles with the content type, description and canonical link where missing, share image made from the title, X cards, breadcrumbs, /sitemap.xml with every language, and a Search and sharing box on node forms |
+| gov_media | Alt text drafted on save from the file name (or an AI service, optional), Content → Alt text to check for automatic alt text, missing alt text and videos that need captions |
+| gov_performance | Page cache for visitors (5 minutes), dynamic cache, BigPipe, CSS and JS aggregation, WebP for every image style, image fields shown through the large style |
 | gov_search | Synonyms, JSON search API `/api/gov/search`, `/llms.txt` with services, departments, FAQs and news for AI assistants, search words report (`/admin/reports/gov-search`, no visitor data) |
 | gov_redirects | Legacy URL redirects with CSV import (`drush gov:redirects-import`); `GET /api/gov/redirect?path=` for a headless frontend |
 | gov_news | News articles with topics |

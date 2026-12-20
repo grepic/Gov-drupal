@@ -1,0 +1,6 @@
+gov_seo.sitemap:
+  path: '/sitemap.xml'
+  defaults:
+    _controller: '\Drupal\gov_seo\Controller\SitemapController::build'
+  requirements:
+    _access: 'TRUE'

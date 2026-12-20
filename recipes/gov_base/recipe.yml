@@ -18,6 +18,8 @@ install:
 - gov_accessibility
 - gov_security
 - gov_seo
+- gov_media
+- gov_performance
 - gov_redirects
 - gov_base
 config:
