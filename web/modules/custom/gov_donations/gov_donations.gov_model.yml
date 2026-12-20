@@ -1,0 +1,27 @@
+types:
+  gov_campaign:
+    label: Campaign
+    label_plural: Ways to give
+    description: A fundraising campaign or way to give.
+    path: give
+    sort:
+      field: title
+      order: ASC
+    fields:
+      goal:
+        type: number
+        label: Goal
+        help: In dollars, without the $ sign.
+      raised:
+        type: number
+        label: Raised so far
+      donate_url:
+        type: url
+        label: Donate link
+        help: Your Classy, Givebutter, PayPal or bank page. Payments are never taken on this site.
+      ends:
+        type: date
+        label: Campaign ends
+      tax_note:
+        type: text
+        label: Tax note

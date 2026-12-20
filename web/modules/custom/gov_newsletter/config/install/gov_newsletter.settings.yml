@@ -1,2 +1,4 @@
-lists: "news | News and announcements\nevents | Events\nmeetings | Meeting agendas"
+lists: "news | News and announcements\nevents | Events\nmeetings | Meeting agendas\nalerts | Emergency alerts"
 webhook: ''
+notify: "gov_news = news\ngov_event = events\ngov_meeting = meetings\ngov_alert = alerts"
+send: false

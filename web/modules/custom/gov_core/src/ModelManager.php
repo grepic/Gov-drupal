@@ -52,6 +52,8 @@ final class ModelManager {
     'checkbox' => ['boolean', [], []],
     'attachment' => ['file', [], ['file_extensions' => 'pdf doc docx xls xlsx ppt pptx csv txt odt ods', 'file_directory' => 'documents/[date:custom:Y]-[date:custom:m]']],
     'post' => ['entity_reference', ['target_type' => 'node'], []],
+    // Needs core Image; modules with image fields depend on drupal:image.
+    'image' => ['image', [], ['file_extensions' => 'png jpg jpeg webp', 'alt_field' => TRUE, 'alt_field_required' => FALSE, 'file_directory' => 'images/[date:custom:Y]-[date:custom:m]']],
   ];
 
   public function __construct(
@@ -244,6 +246,7 @@ final class ModelManager {
       'tel' => ['type' => 'telephone_link'],
       'post' => ['type' => 'entity_reference_label'],
       'attachment' => ['type' => 'file_default'],
+      'image' => ['type' => 'image', 'settings' => ['image_style' => '']],
       default => [],
     };
   }

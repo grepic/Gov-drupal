@@ -1,0 +1,65 @@
+types:
+  gov_facility:
+    label: Facility
+    label_plural: Facilities
+    description: A place residents can book.
+    path: facilities
+    sort:
+      field: title
+      order: ASC
+    vocabularies:
+    - gov_facility_type
+    fields:
+      address:
+        type: textarea
+        label: Address
+      capacity:
+        type: number
+        label: Capacity (people)
+      amenities:
+        type: textarea
+        label: Amenities
+        help: One per line, e.g. Kitchen, Restrooms, Parking, Wi-Fi.
+      rates:
+        type: textarea
+        label: Rates
+        help: E.g. Residents $25/hour, Non-residents $40/hour, deposit $100.
+      hours:
+        type: textarea
+        label: Hours available
+      accessibility:
+        type: textarea
+        label: Accessibility
+      booking_url:
+        type: url
+        label: Book online (outside system)
+        help: E.g. CivicRec, RecDesk, ActiveNet. Leave empty to use the form.
+      form:
+        type: post
+        label: Reservation request form
+        bundle: gov_form
+        help: A form from Online forms, shown under the text. Set a limit on the form to close it when places run out.
+      contact_email:
+        type: email
+        label: Contact email
+      phone:
+        type: tel
+        label: Phone
+      lat:
+        type: number
+        label: Latitude
+        hidden: true
+      lng:
+        type: number
+        label: Longitude
+        hidden: true
+vocabularies:
+  gov_facility_type:
+    label: Facility types
+    terms:
+    - Park shelter
+    - Community room
+    - Sports field
+    - Gym
+    - Pool
+    - Event hall

@@ -109,4 +109,74 @@ final class Spec {
 		}
 		return array( $values, $errors );
 	}
+
+	/**
+	 * Recipients picked by an answer, for service requests that go to the right department.
+	 *
+	 * Routing lines look like "Pothole = streets@city.gov, roads@city.gov". The first
+	 * line whose option equals one of the answers wins; otherwise the default list.
+	 *
+	 * @return string[] Valid email addresses.
+	 */
+	public static function route( string $routing, array $values, string $fallback ): array {
+		$answers = array_map( static fn( $v ) => mb_strtolower( trim( (string) $v ) ), array_filter( $values, 'is_string' ) );
+		foreach ( preg_split( '/\R/', $routing ) as $line ) {
+			if ( ! str_contains( $line, '=' ) ) {
+				continue;
+			}
+			list( $option, $emails ) = array_map( 'trim', explode( '=', $line, 2 ) );
+			if ( '' !== $option && in_array( mb_strtolower( $option ), $answers, true ) ) {
+				$to = self::emails( $emails );
+				if ( $to ) {
+					return $to;
+				}
+			}
+		}
+		return self::emails( $fallback );
+	}
+
+	/** @return string[] */
+	public static function emails( string $addresses ): array {
+		return array_values( array_filter( array_map( 'trim', explode( ',', $addresses ) ), static fn( $e ) => false !== filter_var( $e, FILTER_VALIDATE_EMAIL ) ) );
+	}
+
+	/**
+	 * Values for a draft created from a submission (an event or listing suggested by the public):
+	 * a field named "title" (or the first text field) becomes the title, "description" the body,
+	 * and fields named like the content type's keys fill those fields.
+	 *
+	 * @param string[] $keys Field keys of the content type.
+	 * @return array{title:string,body:string,fields:array<string,string>}
+	 */
+	public static function draft( array $fields, array $values, array $keys ): array {
+		$title = '';
+		$body  = '';
+		$out   = array();
+		foreach ( $fields as $f ) {
+			$v = is_string( $values[ $f['name'] ] ?? null ) ? $values[ $f['name'] ] : '';
+			if ( '' === $v ) {
+				continue;
+			}
+			if ( in_array( $f['name'], array( 'title', 'name', 'event_name', 'event_title' ), true ) && '' === $title ) {
+				$title = $v;
+			} elseif ( in_array( $f['name'], array( 'description', 'details', 'about' ), true ) ) {
+				$body = $v;
+			} elseif ( in_array( $f['name'], $keys, true ) ) {
+				$out[ $f['name'] ] = $v;
+			}
+		}
+		if ( '' === $title ) {
+			foreach ( $fields as $f ) {
+				if ( 'text' === $f['type'] && '' !== (string) ( $values[ $f['name'] ] ?? '' ) ) {
+					$title = (string) $values[ $f['name'] ];
+					break;
+				}
+			}
+		}
+		return array(
+			'title'  => mb_substr( $title, 0, 200 ),
+			'body'   => $body,
+			'fields' => $out,
+		);
+	}
 }

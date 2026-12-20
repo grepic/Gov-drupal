@@ -30,6 +30,8 @@ final class SettingsForm extends ConfigFormBase {
       'export' => ['#type' => 'link', '#title' => $this->t('Download CSV'), '#url' => Url::fromRoute('gov_newsletter.export'), '#attributes' => ['class' => ['button']]],
     ];
     $form['lists'] = ['#type' => 'textarea', '#title' => $this->t('Topics (one "key | Label" per line)'), '#default_value' => $c->get('lists')];
+    $form['notify'] = ['#type' => 'textarea', '#title' => $this->t('Content that notifies a topic (one "content type = topic" per line)'), '#default_value' => $c->get('notify')];
+    $form['send'] = ['#type' => 'checkbox', '#title' => $this->t('Email confirmed subscribers when that content is first published'), '#default_value' => (bool) $c->get('send')];
     $form['webhook'] = ['#type' => 'url', '#title' => $this->t('Webhook for your mailing tool (optional, https)'), '#default_value' => $c->get('webhook')];
     return parent::buildForm($form, $form_state);
   }
@@ -45,6 +47,8 @@ final class SettingsForm extends ConfigFormBase {
     $this->config('gov_newsletter.settings')
       ->set('lists', (string) $form_state->getValue('lists'))
       ->set('webhook', trim((string) $form_state->getValue('webhook')))
+      ->set('notify', (string) $form_state->getValue('notify'))
+      ->set('send', (bool) $form_state->getValue('send'))
       ->save();
     parent::submitForm($form, $form_state);
   }

@@ -1,0 +1,9 @@
+name: Gov Programs
+type: module
+description: 'Classes, camps and recreation programs: dates, schedule, ages, fee, location and registration with a place limit (using Gov Forms) or an outside registration link.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- gov_forms:gov_forms
+gov_group: Services

@@ -8,11 +8,14 @@ install:
 - gov_alerts
 - gov_analytics
 - gov_bids
+- gov_boards
 - gov_departments
 - gov_directory
 - gov_documents
+- gov_donations
 - gov_econdev
 - gov_events
+- gov_facilities
 - gov_faq
 - gov_forms
 - gov_jobs
@@ -24,8 +27,12 @@ install:
 - gov_portal
 - gov_portfolio
 - gov_pricing
+- gov_programs
 - gov_search
+- gov_slides
+- gov_social
 - gov_sso
 - gov_testimonials
+- gov_timeline
 - gov_tourism
 - gov_workflow

@@ -18,6 +18,30 @@ types:
         type: textarea
         label: Confirmation message
         hidden: true
+      routing:
+        type: textarea
+        label: Send to a department by answer
+        help: 'One line per answer: "Pothole = streets@city.gov". The first matching answer decides; otherwise the list above gets it. For service requests (311).'
+        hidden: true
+      creates:
+        type: select
+        label: Also save each submission as a draft
+        help: 'For events, listings or businesses suggested by the public. Fields named like the content type''s fields (title, start, location…) fill the draft; staff publish it after review.'
+        options:
+          gov_event: Event
+          gov_listing: Tourism listing
+          gov_news: News story
+          gov_person: Directory entry
+        hidden: true
+      limit:
+        type: number
+        label: Close after this many submissions
+        help: For class registrations and limited places. Leave empty for no limit.
+        hidden: true
+      full:
+        type: textarea
+        label: Message when full
+        hidden: true
   gov_form_entry:
     label: Form submission
     label_plural: Form submissions

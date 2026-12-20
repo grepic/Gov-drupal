@@ -5,20 +5,25 @@ type: Site
 recipes:
 - gov_base
 install:
-- gov_news
-- gov_events
+- gov_alerts
+- gov_analytics
+- gov_bids
+- gov_boards
 - gov_departments
 - gov_directory
 - gov_documents
-- gov_meetings
-- gov_alerts
-- gov_bids
+- gov_events
+- gov_facilities
 - gov_faq
+- gov_forms
 - gov_jobs
 - gov_maps
-- gov_search
-- gov_workflow
-- gov_forms
-- gov_analytics
-- gov_portal
+- gov_meetings
+- gov_news
 - gov_newsletter
+- gov_portal
+- gov_programs
+- gov_search
+- gov_slides
+- gov_social
+- gov_workflow

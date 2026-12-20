@@ -1,0 +1,9 @@
+name: Gov Boards
+type: module
+description: 'Boards, commissions and committees: purpose, members, meeting schedule, open seats and an application form, linked to their meetings.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- gov_forms:gov_forms
+gov_group: Government

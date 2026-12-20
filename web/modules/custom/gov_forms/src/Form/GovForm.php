@@ -6,6 +6,7 @@ namespace Drupal\gov_forms\Form;
 
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\gov_forms\Processor;
 use Drupal\gov_forms\Spec;
 use Drupal\node\NodeInterface;
 
@@ -27,6 +28,9 @@ final class GovForm extends FormBase {
       return $form;
     }
     $form_state->set('gov_form', $node->id());
+    if (Processor::isFull($node)) {
+      return ['full' => ['#markup' => '<div class="gov-form-full" role="status"><p>' . htmlspecialchars(Processor::fullMessage($node)) . '</p></div>'], '#cache' => ['max-age' => 0]];
+    }
     $map = ['text' => 'textfield', 'email' => 'email', 'tel' => 'tel', 'number' => 'number', 'date' => 'date', 'textarea' => 'textarea', 'select' => 'select', 'radio' => 'radios', 'checkbox' => 'checkbox'];
     $form['#attributes']['novalidate'] = 'novalidate';
     $form['fields'] = ['#tree' => TRUE];
@@ -69,30 +73,10 @@ final class GovForm extends FormBase {
     $input = $form_state->getUserInput();
     $spam = trim((string) ($input['website'] ?? '')) !== '' || (\Drupal::time()->getRequestTime() - (int) ($input['started'] ?? 0)) < 3;
     if ($node && !$spam) {
-      $fields = Spec::parse((string) $node->get('field_form_spec')->value);
-      [$values] = Spec::validate($fields, (array) $form_state->getValue('fields'));
-      $lines = [];
-      foreach ($fields as $f) {
-        $lines[] = $f['label'] . ': ' . ($values[$f['name']] ?? '');
-      }
-      $entry = \Drupal::entityTypeManager()->getStorage('node')->create([
-        'type' => 'gov_form_entry',
-        'title' => mb_substr($node->label() . ' – ' . date('Y-m-d H:i'), 0, 255),
-        'status' => 0,
-        'uid' => 0,
-        'field_form_entry_form' => $node->id(),
-        'field_form_entry_status' => 'new',
-        'field_form_entry_data' => implode("\n", $lines),
-      ]);
-      if ($entry->hasField('moderation_state')) {
-        $entry->set('moderation_state', 'draft');
-      }
-      $entry->save();
-      $to = array_filter(array_map('trim', explode(',', (string) $node->get('field_form_recipients')->value)), static fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL));
-      if ($to) {
-        $lines[] = '';
-        $lines[] = $entry->toUrl('edit-form', ['absolute' => TRUE])->toString();
-        \Drupal::service('plugin.manager.mail')->mail('gov_forms', 'submission', implode(', ', $to), \Drupal::languageManager()->getDefaultLanguage()->getId(), ['form' => $node->label(), 'lines' => $lines]);
+      $result = Processor::process($node, (array) $form_state->getValue('fields'));
+      if (!$result['ok']) {
+        $this->messenger()->addError(implode(' ', $result['errors']));
+        return;
       }
     }
     $msg = $node ? trim((string) $node->get('field_form_success')->value) : '';

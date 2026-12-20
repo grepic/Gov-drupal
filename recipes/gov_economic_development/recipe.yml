@@ -5,12 +5,14 @@ type: Site
 recipes:
 - gov_base
 install:
+- gov_analytics
+- gov_directory
+- gov_documents
 - gov_econdev
+- gov_events
+- gov_forms
 - gov_maps
 - gov_news
-- gov_events
-- gov_documents
-- gov_directory
 - gov_search
-- gov_analytics
-- gov_forms
+- gov_slides
+- gov_social

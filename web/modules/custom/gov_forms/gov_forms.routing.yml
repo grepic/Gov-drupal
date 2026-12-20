@@ -10,3 +10,16 @@ gov_forms.fill:
     parameters:
       node:
         type: entity:node
+gov_forms.api:
+  path: '/api/gov/forms/{node}'
+  methods: [GET, POST]
+  defaults:
+    _controller: '\Drupal\gov_forms\Controller\ApiController::handle'
+  requirements:
+    _entity_access: 'node.view'
+    node: \d+
+  options:
+    no_cache: TRUE
+    parameters:
+      node:
+        type: entity:node

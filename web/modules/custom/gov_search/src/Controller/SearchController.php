@@ -41,8 +41,11 @@ final class SearchController extends ControllerBase {
         ];
       }
     }
+    gov_search_log($q, count($results));
+    // Not cached, so the search report counts every search.
+    \Drupal::service('page_cache_kill_switch')->trigger();
     $response = new CacheableJsonResponse(['query' => $q, 'results' => $results]);
-    $response->addCacheableDependency((new CacheableMetadata())->setCacheContexts(['url.query_args:q'])->setCacheTags(['node_list', 'config:gov_search.settings']));
+    $response->addCacheableDependency((new CacheableMetadata())->setCacheMaxAge(0));
     return $response;
   }
 
@@ -61,6 +64,18 @@ final class SearchController extends ControllerBase {
     $lines[] = '';
     $lines[] = 'Search API: /api/gov/search?q=';
     return new Response(implode("\n", $lines) . "\n", 200, ['Content-Type' => 'text/plain; charset=utf-8']);
+  }
+
+
+  /**
+   * Admin report: what people search for and what finds nothing.
+   */
+  public function report(): array {
+    $rows = [];
+    foreach (\Drupal::database()->select('gov_search_log', 'l')->fields('l')->orderBy('n', 'DESC')->range(0, 100)->execute() as $r) {
+      $rows[] = [$r->query, $r->n, $r->zero];
+    }
+    return ['#type' => 'table', '#header' => [$this->t('Search'), $this->t('Times'), $this->t('Found nothing')], '#rows' => $rows, '#empty' => $this->t('No searches yet.')];
   }
 
 }

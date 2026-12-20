@@ -1,0 +1,8 @@
+name: Gov Donations
+type: module
+description: 'Fundraising campaigns and ways to give for nonprofits and foundations: goal, amount raised, a donate link (Classy, Givebutter, PayPal) and progress shown to visitors.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+gov_group: Engagement

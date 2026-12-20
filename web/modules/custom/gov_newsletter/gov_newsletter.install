@@ -27,3 +27,13 @@ function gov_newsletter_schema(): array {
     ],
   ];
 }
+
+/**
+ * Adds the publish notification settings.
+ */
+function gov_newsletter_update_11001(): void {
+  $config = \Drupal::configFactory()->getEditable('gov_newsletter.settings');
+  if ($config->get('notify') === NULL) {
+    $config->set('notify', "gov_news = news\ngov_event = events\ngov_meeting = meetings\ngov_alert = alerts")->set('send', FALSE)->save();
+  }
+}

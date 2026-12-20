@@ -94,13 +94,51 @@ final class Manager {
     return $this->db->select(self::TABLE, 's')->fields('s', ['email', 'lists', 'confirmed'])->condition('status', 'confirmed')->orderBy('email')->execute()->fetchAll(\PDO::FETCH_ASSOC);
   }
 
+  /**
+   * Content type => topic map from the settings.
+   */
+  public function notifyMap(): array {
+    return Newsletter::notify_map((string) $this->config->get('gov_newsletter.settings')->get('notify'), $this->lists());
+  }
+
+  /**
+   * Tells the mailing tool, and optionally subscribers, about new content.
+   *
+   * Returns how many subscribers were emailed.
+   */
+  public function announce(string $topic, string $title, string $url, string $text): int {
+    $this->post(['event' => 'published', 'topic' => $topic, 'title' => $title, 'url' => $url, 'text' => $text]);
+    if (!$this->config->get('gov_newsletter.settings')->get('send')) {
+      return 0;
+    }
+    $sent = 0;
+    $lang = \Drupal::languageManager()->getDefaultLanguage()->getId();
+    foreach ($this->confirmed() as $row) {
+      if (Newsletter::wants((string) $row['lists'], $topic)) {
+        $this->mail->mail('gov_newsletter', 'announce', $row['email'], $lang, [
+          'title' => $title,
+          'url' => $url,
+          'text' => $text,
+          'topic' => $this->lists()[$topic] ?? $topic,
+          'unsubscribe' => $this->link('unsubscribe', $row['email']),
+        ]);
+        $sent++;
+      }
+    }
+    return $sent;
+  }
+
   private function webhook(string $event, string $email, array $lists): void {
+    $this->post(['event' => $event, 'email' => $email, 'lists' => array_values($lists)]);
+  }
+
+  private function post(array $payload): void {
     $url = (string) $this->config->get('gov_newsletter.settings')->get('webhook');
     if (!str_starts_with($url, 'https://')) {
       return;
     }
     try {
-      $this->http->request('POST', $url, ['timeout' => 5, 'json' => ['event' => $event, 'email' => $email, 'lists' => array_values($lists)]]);
+      $this->http->request('POST', $url, ['timeout' => 5, 'json' => $payload]);
     }
     catch (\Throwable $e) {
       \Drupal::logger('gov_newsletter')->warning('Webhook failed: @m', ['@m' => $e->getMessage()]);

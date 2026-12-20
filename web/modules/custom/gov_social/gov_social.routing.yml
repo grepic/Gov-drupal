@@ -1,0 +1,7 @@
+gov_social.admin:
+  path: '/admin/config/gov/social'
+  defaults:
+    _form: '\Drupal\gov_social\Form\SettingsForm'
+    _title: 'Social media'
+  requirements:
+    _permission: 'administer site configuration'

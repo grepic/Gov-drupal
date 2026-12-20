@@ -1,0 +1,10 @@
+name: Gov Slides
+type: module
+description: 'Home page banners: image, short text and a link, shown as an accessible slideshow that moves only if you switch autoplay on (with a Pause button), with previous/next buttons.'
+package: Gov Site
+core_version_requirement: ^11
+dependencies:
+- gov_core:gov_core
+- drupal:image
+- drupal:block
+gov_group: Content

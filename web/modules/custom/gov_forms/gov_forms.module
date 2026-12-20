@@ -30,3 +30,17 @@ function gov_forms_mail(string $key, array &$message, array $params): void {
     $message['body'] = $params['lines'];
   }
 }
+
+/**
+ * Implements hook_entity_view_alter() for node: a "Form" field shows that form under the page.
+ */
+function gov_forms_node_view_alter(array &$build, NodeInterface $node, EntityViewDisplayInterface $display): void {
+  if ($build['#view_mode'] !== 'full' || in_array($node->bundle(), ['gov_form', 'gov_form_entry'], TRUE)) {
+    return;
+  }
+  $short = preg_replace('/^gov_/', '', $node->bundle());
+  $name = substr('field_' . $short . '_form', 0, 32);
+  if ($node->hasField($name) && ($form = $node->get($name)->entity) instanceof NodeInterface && $form->isPublished()) {
+    $build['gov_linked_form'] = ['#weight' => 90, 'title' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $form->label()], 'form' => \Drupal::formBuilder()->getForm(GovForm::class, $form)];
+  }
+}

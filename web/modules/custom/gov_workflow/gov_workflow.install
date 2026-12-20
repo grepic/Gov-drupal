@@ -55,3 +55,30 @@ function gov_workflow_install(): void {
   $approver->set('dependencies', ['enforced' => ['module' => ['gov_workflow']]]);
   $approver->save();
 }
+
+/**
+ * Implements hook_schema().
+ */
+function gov_workflow_schema(): array {
+  return [
+    'gov_workflow_expire' => [
+      'description' => 'Pages and items that go back to unpublished on a day.',
+      'fields' => [
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'expires' => ['type' => 'varchar', 'length' => 10, 'not null' => TRUE],
+      ],
+      'primary key' => ['nid'],
+      'indexes' => ['expires' => ['expires']],
+    ],
+  ];
+}
+
+/**
+ * Adds the expiry table.
+ */
+function gov_workflow_update_11001(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('gov_workflow_expire')) {
+    $schema->createTable('gov_workflow_expire', gov_workflow_schema()['gov_workflow_expire']);
+  }
+}

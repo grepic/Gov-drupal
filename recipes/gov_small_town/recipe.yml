@@ -4,11 +4,14 @@ type: Site
 recipes:
 - gov_base
 install:
-- gov_news
-- gov_events
+- gov_alerts
+- gov_boards
 - gov_departments
 - gov_documents
-- gov_meetings
-- gov_alerts
-- gov_search
+- gov_events
+- gov_facilities
 - gov_forms
+- gov_meetings
+- gov_news
+- gov_search
+- gov_social

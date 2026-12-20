@@ -1,0 +1,8 @@
+gov_redirects.api:
+  path: '/api/gov/redirect'
+  defaults:
+    _controller: '\Drupal\gov_redirects\Controller\RedirectApi::lookup'
+  requirements:
+    _permission: 'access content'
+  options:
+    no_cache: TRUE

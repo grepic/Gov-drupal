@@ -221,6 +221,76 @@ $ok(in_array('nonce', \Drupal\gov_sso\Oidc::check_claims(['iss' => 'https://idp.
 $res = \Drupal::service('http_kernel')->handle(Request::create('/sso/callback', 'GET', ['state' => 'forged', 'code' => 'x']));
 $ok($res->getStatusCode() === 302 && str_contains((string) $res->headers->get('Location'), '/user/login'), 'forged SSO callback refused');
 
+// City features from closed RFPs: facilities, programs, boards, giving, history, slides.
+foreach (['gov_facility', 'gov_program', 'gov_board', 'gov_campaign', 'gov_milestone', 'gov_slide'] as $bundle) {
+  $ok((bool) $etm->getStorage('node_type')->load($bundle), "city type $bundle");
+}
+
+// Forms: routing by answer, limits, drafts of other content, JSON API.
+\Drupal::state()->set('system.test_mail_collector', []);
+$req = Node::create(['type' => 'gov_form', 'title' => 'Service request', 'status' => 1, 'moderation_state' => 'published',
+  'field_form_spec' => "text | Your name | required\nselect | Problem | required | Pothole, Streetlight\ntextarea | Details",
+  'field_form_recipients' => 'clerk@city.test', 'field_form_routing' => "Pothole = roads@city.test\nStreetlight = power@city.test"]);
+$req->save();
+$r = \Drupal\gov_forms\Processor::process($req, ['your_name' => 'Ana', 'problem' => 'Pothole', 'details' => 'Main St']);
+$mails = \Drupal::state()->get('system.test_mail_collector', []);
+$ok($r['ok'] && count($mails) === 1 && $mails[0]['to'] === 'roads@city.test', 'service request routed to the right department');
+$class = Node::create(['type' => 'gov_form', 'title' => 'Swim class', 'status' => 1, 'moderation_state' => 'published',
+  'field_form_spec' => "text | Your name | required", 'field_form_limit' => 1, 'field_form_full' => 'Class is full.']);
+$class->save();
+$ok(\Drupal\gov_forms\Processor::process($class, ['your_name' => 'A'])['ok'], 'first registration accepted');
+$r2 = \Drupal\gov_forms\Processor::process($class, ['your_name' => 'B']);
+$ok(!$r2['ok'] && ($r2['errors']['form'] ?? '') === 'Class is full.', 'registration closes when full');
+$suggest = Node::create(['type' => 'gov_form', 'title' => 'Suggest an event', 'status' => 1, 'moderation_state' => 'published',
+  'field_form_spec' => "text | Event title | required\ntextarea | Description", 'field_form_creates' => 'gov_event']);
+$suggest->save();
+\Drupal\gov_forms\Processor::process($suggest, ['event_title' => 'Farmers market', 'description' => 'Saturdays']);
+$drafts = $etm->getStorage('node')->loadByProperties(['type' => 'gov_event', 'title' => 'Farmers market']);
+$draft = reset($drafts);
+$ok($draft && !$draft->isPublished(), 'suggested event saved as unpublished draft');
+$fapi = \Drupal::classResolver(\Drupal\gov_forms\Controller\ApiController::class);
+$res = $fapi->handle($req, Request::create('/api/gov/forms/' . $req->id(), 'GET'));
+$json = json_decode((string) $res->getContent(), TRUE);
+$ok(count($json['fields'] ?? []) === 3 && $json['full'] === FALSE, 'forms API lists fields');
+$res = $fapi->handle($req, Request::create('/api/gov/forms/' . $req->id(), 'POST', [], [], [], [], json_encode(['values' => ['your_name' => 'Ben']])));
+$ok($res->getStatusCode() === 422, 'forms API validates');
+$res = $fapi->handle($req, Request::create('/api/gov/forms/' . $req->id(), 'POST', [], [], [], [], json_encode(['values' => ['your_name' => 'Ben', 'problem' => 'Streetlight']])));
+$ok($res->getStatusCode() === 201, 'forms API accepts a valid submission');
+
+// Unpublish on a date.
+$old = Node::create(['type' => 'gov_news', 'title' => 'Old notice', 'status' => 1, 'moderation_state' => 'published']);
+$old->save();
+gov_workflow_set_expiry((int) $old->id(), date('Y-m-d', strtotime('-1 day')));
+$ok(gov_workflow_expire() >= 1 && !Node::load($old->id())->isPublished(), 'expired content unpublished');
+
+// Redirect API and search log.
+$res = \Drupal::classResolver(\Drupal\gov_redirects\Controller\RedirectApi::class)->lookup(Request::create('/api/gov/redirect', 'GET', ['path' => '/Departments/Parks.aspx']));
+$ok($res->getStatusCode() === 200 && (json_decode((string) $res->getContent(), TRUE)['target'] ?? '') === '/departments/parks', 'redirect API finds old address');
+gov_search_log('Zebra Crossing Paint', 0);
+gov_search_log('zebra crossing paint', 0);
+$row = \Drupal::database()->select('gov_search_log', 'l')->fields('l')->condition('query', 'zebra crossing paint')->execute()->fetchAssoc();
+$ok($row && (int) $row['n'] === 2, 'search words are counted');
+
+// Publishing news emails confirmed subscribers of that topic.
+\Drupal::configFactory()->getEditable('gov_newsletter.settings')->set('send', TRUE)->save();
+\Drupal::state()->set('system.test_mail_collector', []);
+$fresh = Node::create(['type' => 'gov_news', 'title' => 'Road closed', 'status' => 1, 'moderation_state' => 'published']);
+$fresh->save();
+$fresh->save();
+$mails = array_values(array_filter(\Drupal::state()->get('system.test_mail_collector', []), static fn($m) => $m['key'] === 'announce'));
+$ok(count($mails) === 1 && $mails[0]['to'] === 'ana@city.gov' && str_contains(implode("\n", (array) $mails[0]['body']), '/newsletter/unsubscribe'), 'published news emailed once, with unsubscribe link');
+
+// Social, giving, slides, translate.
+$ok(count(\Drupal\gov_social\Share::links('https://city.test/a', 'A')) === 5, 'share links');
+$view = $etm->getViewBuilder('node')->view(Node::load($fresh->id()), 'full');
+$view = \Drupal::service('renderer')->renderInIsolation($view);
+$ok(str_contains((string) $view, 'facebook.com/sharer'), 'share links on pages');
+$ok(gov_donations_progress(1000, 250) === 25 && gov_donations_progress(0, 5) === 0, 'giving progress');
+$theme = \Drupal::config('system.theme')->get('default');
+$ok((bool) \Drupal\block\Entity\Block::load($theme . '_gov_slides') && (bool) \Drupal\block\Entity\Block::load($theme . '_gov_social_profiles'), 'slides and social blocks placed');
+$tb = \Drupal::service('plugin.manager.block')->createInstance('gov_translate', []);
+$ok(isset($tb->build()['button']), 'translate button');
+
 echo "$checks checks, $failures failures\n";
 if ($failures) {
   throw new \RuntimeException("$failures smoke check(s) failed.");

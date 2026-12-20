@@ -12,3 +12,10 @@ gov_search.llms:
     _controller: '\Drupal\gov_search\Controller\SearchController::llms'
   requirements:
     _permission: 'access content'
+gov_search.report:
+  path: '/admin/reports/gov-search'
+  defaults:
+    _controller: '\Drupal\gov_search\Controller\SearchController::report'
+    _title: 'Search report'
+  requirements:
+    _permission: 'access site reports'

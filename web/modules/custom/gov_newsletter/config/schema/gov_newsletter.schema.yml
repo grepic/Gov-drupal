@@ -8,3 +8,9 @@ gov_newsletter.settings:
     webhook:
       type: uri
       label: 'Webhook URL'
+    notify:
+      type: string
+      label: 'Content that notifies a topic'
+    send:
+      type: boolean
+      label: 'Email subscribers when content is published'
