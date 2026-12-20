@@ -27,11 +27,22 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 - [x] Rychlé odkazy „Chci…“ s ikonami, čísla na úvodní stránce, mapa všeho na `/map` – WP, D, N
 - [x] Média: fotky, video, audio, orální historie s přepisem, příběhy od veřejnosti se souhlasem – WP, D, N
 - [x] Adresář firem a nájemců, sponzoři podle úrovní, měsíční dary – WP, D, N
-- [x] Univerzity: studijní programy s Apply / Request info / Visit, katalog kurzů, centra a kliniky, profily vyučujících – WP, D, N
+- [x] Rozdělení 20. 12.: Gov-* jsou jen pro města, okresy a úřady; univerzitní moduly přesunuty do University-wordpress, University-drupal a University-next – WP, D, N
+- [x] Investiční projekty (CIP): stav, rozpočet, financování, termíny, % hotovo, dodavatel, mapa, průběžné zprávy – WP, D, N
+- [x] Zapojení veřejnosti „Get involved“: otevřené připomínky s termíny, průzkum, veřejné projednání, formulář, „co jsme slyšeli“ – WP, D, N
+- [x] Uzavírky silnic, pruhů a chodníků s objížďkou a mapou; seznam ukazuje jen aktuální – WP, D, N
+- [x] Dobrovolnické příležitosti s počtem lidí, věkem, dovednostmi a přihláškou – WP, D, N
+- [x] „Co platí pro mou adresu“: den odvozu odpadu a recyklace, obvod a zastupitel, volební místnost; stránka i API – WP, D, N
+- [x] Ukazatele výkonu u čísel na úvodní stránce: cíl, trend, období, strategický cíl – WP, D, N
+- [x] Profil a recept „large city“ (velké město nebo okres) – WP, D
 - [x] Týdenní kontrola přístupnosti celého webu s přehledem pro správce, llms.txt pro AI vyhledávání – WP, D, N
 - [x] Demo soubory: jeden JSON naplní WP (`wp gov demo`), Drupal (`drush gov:demo`) i Next (`GOV_DEMO_FILE`); import starého webu přes sitemap – WP, D, N
 
 ### Chybí
+- [ ] Vyhledání podle adresy z GIS (ArcGIS, geokódování) místo seznamu ulic v zónách – WP, D, N
+- [ ] Dashboard výkonu jako samostatná stránka s grafy a historií hodnot – WP, D, N
+- [ ] Hlášení problémů na mapě (311 s bodem na mapě, napojení SeeClickFix nebo Salesforce) – WP, D, N
+- [ ] Zápis zastupitelstva: hlasování jednotlivých členů a živé vysílání u jednání – WP, D, N
 - [ ] N: itineráře a pobídky (econdev) – N
 - [ ] SMS upozornění přímo (Twilio, Everbridge), teď přes webhook – WP, D
 - [ ] GA4 konverze: odeslaný formulář a dar jako klíčové události (teď jen kliky na kontakty, soubory a odchozí odkazy) – WP, D, N
@@ -42,7 +53,7 @@ Legenda: **WP** = Gov-wordpress, **D** = Gov-drupal, **N** = Gov-next.
 
 ## 2. Testy a kvalita
 - [x] Unit testy a integrační testy WP (PHPUnit s MySQL v CI), phpcs – WP
-- [x] Smoke test celé instalace z receptu (759 kontrol) – D
+- [x] Smoke test celé instalace z receptu (802 kontrol) – D
 - [x] Vitest, build a kontrola všech stránek v CI – N
 - [ ] Automatický test přístupnosti v CI (axe nebo Pa11y na hlavních stránkách) – WP, D, N
 - [ ] Lighthouse CI s limity výkonu (LCP, CLS) – N, WP, D
