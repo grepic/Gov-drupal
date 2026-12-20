@@ -42,7 +42,7 @@ module, so a site switches on exactly what a project asks for.
 | gov_econdev | Available properties and incentives |
 | gov_forms | Online forms defined one field per line (same syntax as gov-wordpress), error messages, spam traps, stored submissions, email |
 | gov_analytics | GA4 with Consent Mode v2 and a consent banner; settings at `/admin/config/gov/analytics` |
-| gov_newsletter | Email updates with topics, double opt-in, one-click unsubscribe, CSV export, webhook to GovDelivery/Mailchimp |
+| gov_newsletter | Email updates with topics, double opt-in, one-click unsubscribe, CSV export, webhook to GovDelivery/Mailchimp; `POST /api/gov/subscribe?_format=json` for a headless frontend |
 | gov_multilingual | Core Language and Content Translation for every gov type (Spanish added), shared dates and numbers, language switcher |
 | gov_sso | Staff sign-in with OpenID Connect (Entra ID, Okta, Google, Keycloak): PKCE, allowed domains, group-to-role mapping |
 | gov_portfolio | Company sites: projects and case studies |

@@ -196,6 +196,11 @@ catch (\Symfony\Component\HttpKernel\Exception\BadRequestHttpException) {
   $rejected = TRUE;
 }
 $ok($rejected && $nl->find('ana@city.gov')['status'] === 'confirmed', 'bad unsubscribe link rejected');
+$api = \Drupal\gov_newsletter\Controller\ApiController::create(\Drupal::getContainer());
+$res = $api->subscribe(Request::create('/api/gov/subscribe', 'POST', [], [], [], [], json_encode(['email' => 'lee@city.gov', 'lists' => ['news']])));
+$ok($res->getStatusCode() === 422 && str_contains((string) $res->getContent(), 'consent_required'), 'API sign-up needs consent');
+$res = $api->subscribe(Request::create('/api/gov/subscribe', 'POST', [], [], [], [], json_encode(['email' => 'lee@city.gov', 'lists' => ['news'], 'consent' => '1'])));
+$ok($res->getStatusCode() === 201 && ($nl->find('lee@city.gov')['status'] ?? '') === 'pending', 'API sign-up stored as pending');
 
 // Multilingual.
 $ok((bool) \Drupal\language\Entity\ConfigurableLanguage::load('es'), 'Spanish added');

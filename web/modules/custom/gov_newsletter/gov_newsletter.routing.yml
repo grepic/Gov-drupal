@@ -28,3 +28,13 @@ gov_newsletter.export:
   requirements:
     _permission: 'administer site configuration'
     _csrf_token: 'TRUE'
+gov_newsletter.api:
+  path: '/api/gov/subscribe'
+  methods: [POST]
+  defaults:
+    _controller: '\Drupal\gov_newsletter\Controller\ApiController::subscribe'
+  requirements:
+    _permission: 'access content'
+    _format: 'json'
+  options:
+    no_cache: TRUE
