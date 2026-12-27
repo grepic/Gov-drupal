@@ -65,7 +65,7 @@ module, so a site switches on exactly what a project asks for.
 | gov_closures | Road, lane and sidewalk closures with detour and map pin; `/road-closures` shows current ones |
 | gov_volunteer | Volunteer opportunities: when, where, how many, ages, skills, sign-up; `/volunteer` |
 | gov_lookup | "What's my trash day and district?" by street address: `/my-address`, `/api/gov/lookup?address=` |
-| gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API |
+| gov_portal | "Members only" switch on every content type, a Member role, node access grants that hide that content from listings, search and the API; its files move to the private file system (needs `$settings['file_private_path']` in `settings.php`) |
 
 ### Recipes
 
